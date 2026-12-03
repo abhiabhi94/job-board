@@ -15,7 +15,8 @@ dependencies = [
     "lxml",
     "markdown",
     "google-api-python-client",
-    "sqlalchemy",
+    # 2.1 switched the default postgresql driver to psycopg(v3).
+    "sqlalchemy<2.1",
     "psycopg2-binary",
     "python-dotenv",
     "apscheduler",
@@ -31,6 +32,8 @@ dependencies = [
     "gunicorn",
     "sentry-sdk[flask]",
     "country_converter",
+    # country_converter is not compatible with pandas 3 yet.
+    "pandas<3",
     "alembic",
 ]
 [project.optional-dependencies]
