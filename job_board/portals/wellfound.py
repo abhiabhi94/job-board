@@ -4,16 +4,17 @@ from datetime import datetime
 from datetime import timezone
 from typing import Any
 
+import httpx
 from lxml import html
 
 from job_board import config
 from job_board.logger import logger
 from job_board.portals.base import BasePortal
 from job_board.portals.parser import JobParser
-from job_board.utils import make_async_scrapfly_request
-from job_board.utils import make_scrapfly_request
+from job_board.utils import async_http_client
+from job_board.utils import BROWSER_HEADERS
+from job_board.utils import http_client
 from job_board.utils import retry_on_http_errors
-from job_board.utils import ScrapflyError
 
 
 class Parser(JobParser):
@@ -28,14 +29,13 @@ class Parser(JobParser):
             return html.fromstring(root)
         return None
 
-    @retry_on_http_errors(
-        additional_status_codes=[403, 422],
-    )
-    def _get_extra_info(self):
+    @retry_on_http_errors(additional_status_codes=[403])
+    def _get_extra_info(self) -> str | None:
         link = self.get_link()
         try:
-            return make_scrapfly_request(link, asp=True)
-        except ScrapflyError as exception:
+            with http_client(headers=BROWSER_HEADERS) as client:
+                return client.get(link).text
+        except httpx.HTTPStatusError as exception:
             if exception.response.status_code != 410:
                 raise
             # the job is no longer available
@@ -66,8 +66,7 @@ class Parser(JobParser):
 
     def get_tags(self) -> list[str]:
         # Extracting tags through wellfound requires us to
-        # scrape the detail page for every job. This operation
-        # becomes very expensive through the scrapfly API.
+        # parse the detail page for every job.
         # So, don't fill it in here. Later, these will be filled
         # in bulk, using a LLM.
         return []
@@ -145,14 +144,15 @@ class Wellfound(BasePortal):
         return jobs_data
 
     @retry_on_http_errors(
-        additional_status_codes=[403, 422],
-        max_attempts=10,
-        # Reduce the retry attempts and wait time for faster response
+        # wellfound intermittently blocks requests, backing off helps.
+        additional_status_codes=[403],
         min_wait=5,
         max_wait=30,
     )
     async def _make_request(self, url: str) -> str:
-        return await make_async_scrapfly_request(url, asp=True)
+        async with async_http_client(headers=BROWSER_HEADERS) as client:
+            response = await client.get(url)
+        return response.text
 
     def _parse_page_content(self, content: str) -> dict[str, Any]:
         element = html.fromstring(content)

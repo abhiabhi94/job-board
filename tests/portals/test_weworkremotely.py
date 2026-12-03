@@ -10,42 +10,9 @@ from lxml import html
 from job_board.portals import WeWorkRemotely
 from job_board.portals.weworkremotely import Parser
 from job_board.utils import EXCHANGE_RATE_API_URL
-from job_board.utils import SCRAPFLY_URL
 
 
 JOB_URL = "https://weworkremotely.com/jobs"
-
-
-@pytest.fixture
-def mock_scrapfly_response(respx_mock):
-    url_to_content = {}
-
-    def side_effect(request):
-        url = request.url.params.get("url")
-        assert url is not None, (
-            f"Scrapfly request missing 'url' query param: {request.url}"
-        )
-        assert url in url_to_content, (
-            f"Unexpected Scrapfly URL requested: {url!r}. "
-            f"Registered URLs: {list(url_to_content)}"
-        )
-        return httpx.Response(
-            status_code=200,
-            json={
-                "result": {
-                    "success": True,
-                    "log_url": "https://scrapfly.com/dashboard/monitoring/something",
-                    "content": url_to_content[url],
-                }
-            },
-        )
-
-    respx_mock.get(SCRAPFLY_URL).mock(side_effect=side_effect)
-
-    def _mock_scrapfly_response(url, content):
-        url_to_content[url] = content
-
-    return _mock_scrapfly_response
 
 
 @pytest.fixture
@@ -187,33 +154,24 @@ def mock_job_page():
 def test_fetch_jobs(
     mock_job_page,
     mock_rss_response,
-    mock_scrapfly_response,
+    respx_mock,
     db_session,
 ):
     portal = WeWorkRemotely()
     portal.parser_class.validate_recency = lambda x: True  # bypass recency check
-    mock_scrapfly_response(
-        url=portal.url,
-        content=mock_rss_response,
+    respx_mock.get(portal.url).mock(
+        return_value=httpx.Response(status_code=200, text=mock_rss_response)
     )
-
-    mock_scrapfly_response(
-        url=f"{JOB_URL}/job-1",
-        content=mock_job_page(),
-    )
-    mock_scrapfly_response(
-        url=f"{JOB_URL}/job-2",
-        content=mock_job_page(),
-    )
-
-    mock_scrapfly_response(
-        url=f"{JOB_URL}/job-without-salary",
-        content='<script type="application/ld+json">{"hiringOrganization" : {"name" : "Speechify Inc"}}</script><div></div>',  # noqa: E501
-    )
-    mock_scrapfly_response(
-        url=f"{JOB_URL}/job-salary-missing",
-        content='<script type="application/ld+json">{"hiringOrganization" : {"name" : "Speechify Inc"}}</script><div>salary:</div>',  # noqa: E501
-    )
+    job_pages = {
+        "job-1": mock_job_page(),
+        "job-2": mock_job_page(),
+        "job-without-salary": '<script type="application/ld+json">{"hiringOrganization" : {"name" : "Speechify Inc"}}</script><div></div>',  # noqa: E501
+        "job-salary-missing": '<script type="application/ld+json">{"hiringOrganization" : {"name" : "Speechify Inc"}}</script><div>salary:</div>',  # noqa: E501
+    }
+    for slug, content in job_pages.items():
+        respx_mock.get(f"{JOB_URL}/{slug}").mock(
+            return_value=httpx.Response(status_code=200, text=content)
+        )
 
     jobs = portal.fetch_jobs()
 

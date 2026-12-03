@@ -12,7 +12,7 @@ from job_board.portals.parser import Money
 from job_board.portals.parser import SALARY_AMOUNT_REGEX
 from job_board.portals.parser import SALARY_RANGE_REGEX
 from job_board.portals.parser import SalaryRange
-from job_board.utils import make_scrapfly_request
+from job_board.utils import http_client
 from job_board.utils import retry_on_http_errors
 
 # matches "$100,000 or more USD", "100,000 or more", "$100k+", "₹15L or more" etc.
@@ -44,12 +44,10 @@ class Parser(JobParser):
     def get_extra_info(self):
         return html.fromstring(self._get_extra_info())
 
-    @retry_on_http_errors(
-        additional_status_codes=[403, 422],
-    )
-    def _get_extra_info(self):
-        link = self.get_link()
-        return make_scrapfly_request(link, timeout=100)
+    @retry_on_http_errors()
+    def _get_extra_info(self) -> str:
+        with http_client() as client:
+            return client.get(self.get_link()).text
 
     def get_salary_range(self) -> SalaryRange:
         root = self.extra_info
@@ -156,7 +154,8 @@ class WeWorkRemotely(BasePortal):
 
     @retry_on_http_errors()
     def make_request(self) -> str:
-        return make_scrapfly_request(self.url, timeout=100)
+        with http_client() as client:
+            return client.get(self.url).text
 
     def get_items(self, response: bytes) -> list[objectify.ObjectifiedElement]:
         root = objectify.fromstring(response.encode())
