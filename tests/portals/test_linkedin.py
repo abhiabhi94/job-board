@@ -90,10 +90,7 @@ def test_fetch_jobs(load_response, job_page, respx_mock, db_session):
     job = jobs[0]
     assert job.title == "Senior Software Engineer - Python/MongoDB"
     assert job.company_name == "Canonical"
-    assert job.description == (
-        '<div class="show-more-less-html__markup"><p>We\'re enabling '
-        "high-performing <strong>MongoDB</strong> deployments.</p></div>"
-    )
+    assert job.description == "We're enabling high-performing MongoDB deployments."
     assert job.posted_on == datetime(year=2026, month=12, day=2, tzinfo=timezone.utc)
     assert job.min_salary is None
     assert job.max_salary is None
@@ -194,6 +191,7 @@ def test_get_salary_range(compensation, min_salary, max_salary, parser, job_page
         ("Dubai, Dubai, United Arab Emirates", ["AE"]),
         ("India", ["IN"]),
         ("Reston, VA", ["US-VA"]),
+        ("London, UK", ["GB"]),
         ("Somewhere, ZZ", []),
         ("EMEA", []),
     ],

@@ -52,6 +52,7 @@ class Parser(JobParser):
 
     def get_posted_on(self) -> datetime:
         (time_tag,) = self.item.cssselect("time[datetime]")
+        # only the date is listed, so the time ends up being midnight.
         return datetime.fromisoformat(time_tag.get("datetime")).replace(
             tzinfo=timezone.utc
         )
@@ -83,7 +84,8 @@ class Parser(JobParser):
             (description,) = document.cssselect(".show-more-less-html__markup")
         except ValueError:
             return ""
-        return html.tostring(description, encoding="unicode")
+        # the description is shown as text on the job board.
+        return description.text_content()
 
     def get_salary_range(self) -> SalaryRange:
         document = self.extra_info
@@ -111,8 +113,8 @@ class Parser(JobParser):
         region = location.rpartition(",")[-1].strip()
         # locations in the US are listed as "Reston, VA", without the country.
         if US_STATE_REGEX.fullmatch(region):
-            subdivision = pycountry.subdivisions.get(code=f"US-{region}")
-            return [subdivision.code] if subdivision else []
+            if subdivision := pycountry.subdivisions.get(code=f"US-{region}"):
+                return [subdivision.code]
 
         if iso_code := get_iso2(region):
             return [iso_code]
