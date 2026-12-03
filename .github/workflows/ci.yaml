@@ -33,7 +33,7 @@ jobs:
     - uses: actions/setup-python@v5
       with:
         python-version: '3.13'
-    - uses: ikalnytskyi/action-setup-postgres@v7
+    - uses: ikalnytskyi/action-setup-postgres@v9
       with:
       # picked up from .test.env file
         username: tester
