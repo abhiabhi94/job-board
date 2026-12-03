@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A job board aggregator that scrapes multiple job portals (WeWorkRemotely, Remotive, Python.org, Himalayas, Work At A Startup, Wellfound) and filters them based on preferences like keywords, salary, and location. Built with Python/Flask backend and PostgreSQL database.
+A job board aggregator that scrapes multiple job portals (WeWorkRemotely, Remotive, Python.org, Himalayas, Work At A Startup, Wellfound, LinkedIn) and filters them based on preferences like keywords, salary, and location. Built with Python/Flask backend and PostgreSQL database.
 
 ## Development Setup
 
@@ -146,6 +146,7 @@ Portals auto-register via `__init_subclass__` into the `PORTALS` dictionary usin
 **Important portal-specific notes**:
 - **WeWorkRemotely**: Fetches the public RSS feed and job detail pages directly
 - **Wellfound**: Requests are made directly with browser-like headers (`BROWSER_HEADERS` in `job_board/utils.py`); 403s are retried with backoff
+- **LinkedIn**: Uses the undocumented logged-out job search endpoints; searches remote jobs from the last 24 hours using `LINKEDIN_KEYWORDS`/`LINKEDIN_LOCATION`, capped at `LINKEDIN_MAX_PAGES` pages to stay under rate limits
 - **Work At A Startup**: Requires authenticated cookies (`WORK_AT_A_STARTUP_COOKIE` and `WORK_AT_A_STARTUP_CSRF_TOKEN`)
 - **Wellfound**: Needs many requests and may block busy clients, so it is scheduled separately, once a day at noon
 
