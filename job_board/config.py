@@ -46,6 +46,10 @@ WORK_AT_A_STARTUP_COOKIE = os.getenv("WORK_AT_A_STARTUP_COOKIE")
 WORK_AT_A_STARTUP_CSRF_TOKEN = os.getenv("WORK_AT_A_STARTUP_CSRF_TOKEN")
 # keep the concurrency low, to avoid getting blocked by wellfound.
 WELLFOUND_REQUESTS_BATCH_SIZE = int(os.getenv("WELLFOUND_REQUESTS_BATCH_SIZE", 5))
+LINKEDIN_KEYWORDS = os.getenv("LINKEDIN_KEYWORDS", "software engineer")
+LINKEDIN_LOCATION = os.getenv("LINKEDIN_LOCATION", "Worldwide")
+# every page has 10 jobs, linkedin starts rate limiting after around 10 pages.
+LINKEDIN_MAX_PAGES = int(os.getenv("LINKEDIN_MAX_PAGES", 10))
 HIMALAYAS_REQUESTS_BATCH_SIZE = int(os.getenv("HIMALAYAS_REQUESTS_BATCH_SIZE", 10))
 
 # Sentry configuration

@@ -12,6 +12,7 @@ your preference.
 - [Himalayas](https://himalayas.app)
 - [Work At A Startup](https://workatastartup.com)
 - [Wellfound](https://wellfound.com)
+- [LinkedIn](https://www.linkedin.com/jobs)
 
 ### Configurations
 Most configurations can be set through a `.env` file. All configurations
@@ -142,6 +143,21 @@ for the salary, skills, locations and company name.
       and 403s are retried with a backoff, since they may still block clients
       that send too many requests.
     - Total pages to scrape maybe around 50.
+
+
+#### [LinkedIn](https://www.linkedin.com/jobs)
+- Uses the endpoints that power the job search for logged out users,
+  so no account or API key is needed.
+    - They are not documented, so they may change without a notice.
+    - Automated access is against LinkedIn's terms of service, so they
+      may also block it.
+- Only remote jobs posted in the last 24 hours are searched for, using
+  `LINKEDIN_KEYWORDS`(default: `software engineer`) and
+  `LINKEDIN_LOCATION`(default: `Worldwide`).
+- At most `LINKEDIN_MAX_PAGES`(default: 10, with 10 jobs each) are fetched,
+  since they start rate limiting after that. The detail page of every new job
+  is fetched as well, for the description and salary.
+- Skills aren't listed, so the tags are filled in later using a LLM.
 
 
 #### [Work At A Startup](https://workatastartup.com)
