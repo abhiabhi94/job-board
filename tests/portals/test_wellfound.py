@@ -122,7 +122,7 @@ def test_fetch_jobs_when_blocked(wellfound, respx_mock):
     ):
         wellfound.fetch_jobs()
 
-    assert async_sleep_mock.call_count == 4
+    assert async_sleep_mock.call_count == 9
     assert excinfo.value.response.status_code == 403
 
 

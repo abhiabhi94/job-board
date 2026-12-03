@@ -16,6 +16,15 @@ from job_board.utils import BROWSER_HEADERS
 from job_board.utils import http_client
 from job_board.utils import retry_on_http_errors
 
+# wellfound intermittently blocks requests with a 403,
+# backing off for a couple of minutes helps.
+retry_on_wellfound_errors = retry_on_http_errors(
+    additional_status_codes=[403],
+    max_attempts=10,
+    min_wait=5,
+    max_wait=30,
+)
+
 
 class Parser(JobParser):
     def get_link(self):
@@ -29,7 +38,7 @@ class Parser(JobParser):
             return html.fromstring(root)
         return None
 
-    @retry_on_http_errors(additional_status_codes=[403])
+    @retry_on_wellfound_errors
     def _get_extra_info(self) -> str | None:
         link = self.get_link()
         try:
@@ -143,12 +152,7 @@ class Wellfound(BasePortal):
 
         return jobs_data
 
-    @retry_on_http_errors(
-        # wellfound intermittently blocks requests, backing off helps.
-        additional_status_codes=[403],
-        min_wait=5,
-        max_wait=30,
-    )
+    @retry_on_wellfound_errors
     async def _make_request(self, url: str) -> str:
         async with async_http_client(headers=BROWSER_HEADERS) as client:
             response = await client.get(url)
