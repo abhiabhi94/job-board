@@ -37,7 +37,10 @@ retry_on_linkedin_errors = retry_on_http_errors(min_wait=5, max_wait=60)
 class Parser(JobParser):
     def get_job_id(self) -> str:
         (card,) = self.item.cssselect("[data-entity-urn]")
-        return JOB_ID_REGEX.fullmatch(card.get("data-entity-urn")).group("job_id")
+        urn = card.get("data-entity-urn")
+        if not (match := JOB_ID_REGEX.fullmatch(urn)):
+            raise ValueError(f"[LinkedIn]: Unsupported job urn: {urn!r}")
+        return match.group("job_id")
 
     def get_link(self) -> str:
         # the link on the card has tracking params and a country specific
@@ -45,7 +48,10 @@ class Parser(JobParser):
         return JOB_VIEW_URL.format(job_id=self.get_job_id())
 
     def get_title(self) -> str:
-        return self._get_text(self.item, ".base-search-card__title")
+        title = self._get_text(self.item, ".base-search-card__title")
+        if title is None:
+            raise ValueError(f"[LinkedIn]: No title found for {self.get_link()}")
+        return title
 
     def get_company_name(self) -> str | None:
         return self._get_text(self.item, ".base-search-card__subtitle")

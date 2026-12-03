@@ -161,6 +161,22 @@ def test_job_detail_request_fails(parser, respx_mock):
         parser.get_job()
 
 
+def test_get_job_id_with_unsupported_urn(parser):
+    (card,) = parser.item.cssselect("[data-entity-urn]")
+    card.set("data-entity-urn", "urn:li:fsd_jobPosting:abc")
+
+    with pytest.raises(ValueError, match="Unsupported job urn"):
+        parser.get_job_id()
+
+
+def test_get_title_when_missing(parser):
+    (title_element,) = parser.item.cssselect(".base-search-card__title")
+    title_element.drop_tree()
+
+    with pytest.raises(ValueError, match="No title found"):
+        parser.get_title()
+
+
 def test_get_description_when_missing(parser):
     parser.extra_info = html.fromstring("<div>Sign in to view this job</div>")
 
