@@ -13,7 +13,6 @@ from job_board.utils import EXCHANGE_RATE_FALLBACK_API_URL
 from job_board.utils import get_exchange_rate
 from job_board.utils import get_openai_schema
 from job_board.utils import log_to_sentry
-from job_board.utils import make_scrapfly_request
 from job_board.utils import retry_on_http_errors
 
 
@@ -121,16 +120,6 @@ def test_get_exchange_rate(respx_mock):
         )
         is None
     )
-
-
-def test_make_scrapfly_request_timeout():
-    with (
-        mock.patch("job_board.utils.http_client") as mock_client,
-    ):
-        make_scrapfly_request("https://example.com", timeout=100)
-
-    mock_client.assert_called_once()
-    assert mock_client.call_args.kwargs["timeout"] == 100
 
 
 def test_log_to_sentry():

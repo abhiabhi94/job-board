@@ -144,9 +144,10 @@ All job portals inherit from `BasePortal` (in `job_board/portals/base.py`). Each
 Portals auto-register via `__init_subclass__` into the `PORTALS` dictionary using their `portal_name` attribute.
 
 **Important portal-specific notes**:
-- **WeWorkRemotely** & **Wellfound**: Use Scrapfly API to bypass anti-scraping protection (requires `SCRAPFLY_API_KEY`)
+- **WeWorkRemotely**: Fetches the public RSS feed and job detail pages directly
+- **Wellfound**: Requests are made directly with browser-like headers (`BROWSER_HEADERS` in `job_board/utils.py`); 403s are retried with backoff
 - **Work At A Startup**: Requires authenticated cookies (`WORK_AT_A_STARTUP_COOKIE` and `WORK_AT_A_STARTUP_CSRF_TOKEN`)
-- **Wellfound**: Very slow due to ASP (Anti Scraping Protection), scheduled separately at noon to avoid consuming credits
+- **Wellfound**: Needs many requests and may block busy clients, so it is scheduled separately, once a day at noon
 
 ### Database Models
 
@@ -171,7 +172,7 @@ Jobs use case-insensitive unique constraints on links. Location codes validated 
 
 Uses APScheduler with cron expressions. Jobs registered in `job_board/schedules.py`:
 - Most portals: Run at 1 AM/PM daily (avoiding midnight due to exchange rate API issues)
-- Wellfound: Once daily at noon (slow, high credit cost)
+- Wellfound: Once daily at noon (slow, many requests)
 - Tag filling: Every 5 minutes for jobs without tags
 - Old job purging: Daily at midnight
 
@@ -191,7 +192,6 @@ All config in `job_board/config.py`, loaded from `.env` (or `.test.env` when `EN
 
 **Critical environment variables**:
 - `DATABASE_URL`: PostgreSQL connection string
-- `SCRAPFLY_API_KEY`: Required for WeWorkRemotely and Wellfound
 - `OPENAI_API_KEY`: Required for tag extraction
 - `WORK_AT_A_STARTUP_COOKIE` & `WORK_AT_A_STARTUP_CSRF_TOKEN`: Required for Work At A Startup
 - `ENV`: Set to `dev` for development, `test` for testing (auto-drops into pdb on exceptions)
@@ -211,7 +211,7 @@ Salaries stored as `Numeric` type. Database constraints:
 
 ### Testing
 
-Tests use `.test.env` for configuration. Database interactions should use fixtures from `tests/conftest.py`. Mock external APIs (Scrapfly, OpenAI) using `respx` for HTTP mocking.
+Tests use `.test.env` for configuration. Database interactions should use fixtures from `tests/conftest.py`. Mock external APIs (portals, OpenAI) using `respx` for HTTP mocking.
 
 ### Pre-commit Hooks
 

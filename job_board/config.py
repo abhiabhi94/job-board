@@ -31,15 +31,20 @@ DEFAULT_CURRENCY_FRACTION_DIGITS = int(os.getenv("DEFAULT_CURRENCY_FRACTION_DIGI
 DEFAULT_LOCALE = os.getenv("DEFAULT_LOCALE", "en_US")
 BATCH_TAG_FILLING_SIZE = int(os.getenv("BATCH_TAG_FILLING_SIZE", 50))
 
-SCRAPFLY_API_KEY = os.getenv("SCRAPFLY_API_KEY")
-SCRAPFLY_REQUEST_TIMEOUT = int(os.getenv("SCRAPFLY_REQUEST_TIMEOUT", 500))  # seconds
+BROWSER_USER_AGENT = os.getenv(
+    "BROWSER_USER_AGENT",
+    (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 OPENAI_READ_TIMEOUT = int(os.getenv("OPENAI_READ_TIMEOUT", 100))  # seconds
 
 WORK_AT_A_STARTUP_COOKIE = os.getenv("WORK_AT_A_STARTUP_COOKIE")
 WORK_AT_A_STARTUP_CSRF_TOKEN = os.getenv("WORK_AT_A_STARTUP_CSRF_TOKEN")
-# the current scrapfly plan allows only 5 concurrent requests.
+# keep the concurrency low, to avoid getting blocked by wellfound.
 WELLFOUND_REQUESTS_BATCH_SIZE = int(os.getenv("WELLFOUND_REQUESTS_BATCH_SIZE", 5))
 HIMALAYAS_REQUESTS_BATCH_SIZE = int(os.getenv("HIMALAYAS_REQUESTS_BATCH_SIZE", 10))
 

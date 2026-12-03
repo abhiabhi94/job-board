@@ -8,12 +8,11 @@ from unittest.mock import patch
 import httpx
 import pytest
 
+from job_board import config
 from job_board.models import store_jobs
 from job_board.portals.parser import Job
 from job_board.portals.wellfound import Wellfound
 from job_board.utils import EXCHANGE_RATE_API_URL
-from job_board.utils import SCRAPFLY_URL
-from job_board.utils import ScrapflyError
 
 
 @pytest.fixture
@@ -22,7 +21,9 @@ def wellfound():
     return portal
 
 
-WELLFOUND_DETAIL_PAGE_RE = re.compile(r".*wellfound\.com[%2F/]+jobs[%2F/]+.*")
+WELLFOUND_DETAIL_PAGE_RE = re.compile(r"https://wellfound\.com/jobs/.*")
+WELLFOUND_LIST_PAGE_RE = re.compile(r"https://wellfound\.com/role/r/.*")
+JOB_LINK = "https://wellfound.com/jobs/12345"
 
 
 def test_fetch_jobs(
@@ -45,18 +46,9 @@ def test_fetch_jobs(
             },
         )
     )
-    detail_page = load_response("wellfound-detail-page.html")
-
     detail_page_mocker = respx_mock.get(WELLFOUND_DETAIL_PAGE_RE).mock(
         return_value=httpx.Response(
-            status_code=200,
-            json={
-                "result": {
-                    "content": detail_page,
-                    "success": True,
-                    "log_url": "https://scrapfly.io/dashboard/monitoring/log/01JSSJ7SNMEEJJDP0JPAACQ03D",
-                }
-            },
+            status_code=200, text=load_response("wellfound-detail-page.html")
         )
     )
 
@@ -64,54 +56,25 @@ def test_fetch_jobs(
     page_2 = load_response("wellfound-page-2.html")
 
     def mock_list_pages():
-        respx_mock.get(SCRAPFLY_URL).mock(
+        return respx_mock.get(WELLFOUND_LIST_PAGE_RE).mock(
             side_effect=[
-                httpx.Response(
-                    status_code=200,
-                    json={
-                        "result": {
-                            "content": page_1,
-                            "success": True,
-                            "log_url": "https://scrapfly.io/dashboard/monitoring/log/01JSSF871YYCVQJY9MPFTGPF77",
-                        }
-                    },
-                ),
-                httpx.Response(
-                    status_code=200,
-                    json={
-                        "result": {
-                            "content": "",
-                            "status_code": 403,
-                            "response_headers": {},
-                            "url": wellfound.url,
-                            "success": False,
-                            "error": {
-                                "message": "Website responded with a 403 status code",
-                                "retryable": True,
-                            },
-                            "log_url": "https://scrapfly.io/dashboard/monitoring/log/01JSSF871YYCVQJY9MPFTGPF78",
-                        }
-                    },
-                ),
-                httpx.Response(
-                    status_code=200,
-                    json={
-                        "result": {
-                            "content": page_2,
-                            "success": True,
-                            "log_url": "https://scrapfly.io/dashboard/monitoring/log/01JSSJ7SNMEEJJDP0JPAACQ03D",
-                        }
-                    },
-                ),
+                httpx.Response(status_code=200, text=page_1),
+                httpx.Response(status_code=403),
+                httpx.Response(status_code=200, text=page_2),
             ]
         )
 
-    mock_list_pages()
+    list_page_mocker = mock_list_pages()
     with patch.object(asyncio, "sleep") as mocked_sleep:
         wellfound.parser_class.validate_recency = lambda x: True  # bypass recency check
         jobs = wellfound.fetch_jobs()
 
     mocked_sleep.assert_called_once()
+    user_agents = {
+        call.request.headers["User-Agent"]
+        for call in [*list_page_mocker.calls, *detail_page_mocker.calls]
+    }
+    assert user_agents == {config.BROWSER_USER_AGENT}
     # once each for every link
     assert detail_page_mocker.calls.call_count == len(jobs)
 
@@ -148,79 +111,34 @@ def test_fetch_jobs(
     assert detail_page_mocker.calls.call_count == 52
 
 
-def test_scrapfly_api_returns_non_successful_response(wellfound, respx_mock):
-    respx_mock.get(SCRAPFLY_URL).mock(
-        return_value=httpx.Response(
-            status_code=200,
-            json={
-                "result": {
-                    "success": False,
-                    "status_code": 403,
-                    "log_url": "https://scrapfly.io/dashboard/monitoring/log/01JSSF871YYCVQJY9MPFTGPF77",
-                    "error": {
-                        "message": "Forbidden",
-                        "retryable": False,
-                    },
-                    "url": "https://wellfound.com/jobs",
-                    "content": "",
-                    "response_headers": {
-                        "Content-Type": "text/html; charset=utf-8",
-                    },
-                }
-            },
-        ),
+def test_fetch_jobs_when_blocked(wellfound, respx_mock):
+    respx_mock.get(WELLFOUND_LIST_PAGE_RE).mock(
+        return_value=httpx.Response(status_code=403)
     )
 
     with (
-        pytest.raises(ScrapflyError) as excinfo,
+        pytest.raises(httpx.HTTPStatusError) as excinfo,
         patch.object(asyncio, "sleep") as async_sleep_mock,
     ):
         wellfound.fetch_jobs()
 
     assert async_sleep_mock.call_count == 9
-    assert excinfo.value.message == "Forbidden"
-    assert excinfo.value.request.method == "GET"
-    assert excinfo.value.request.url == "https://wellfound.com/jobs"
     assert excinfo.value.response.status_code == 403
-    assert excinfo.value.is_retryable is False
 
 
 def test_get_locations(respx_mock):
     parser = Wellfound.parser_class(item={}, api_data_format="html")
-    parser.get_link = lambda: "https://wellfound.com/jobs/12345"
+    parser.get_link = lambda: JOB_LINK
+    respx_mock.get(JOB_LINK).mock(return_value=httpx.Response(status_code=410))
 
-    def mock_scrapfly_error(status_code):
-        respx_mock.get(SCRAPFLY_URL).mock(
-            return_value=httpx.Response(
-                status_code=200,
-                json={
-                    "result": {
-                        "success": False,
-                        "status_code": status_code,
-                        "log_url": "https://scrapfly.io/dashboard/monitoring/log/01JSSF871YYCVQJY9MPFTGPF77",
-                        "error": {
-                            "message": "Forbidden",
-                            "retryable": False,
-                        },
-                        "url": "https://wellfound.com/jobs",
-                        "content": "",
-                        "response_headers": {
-                            "Content-Type": "text/html; charset=utf-8",
-                        },
-                    }
-                },
-            ),
-        )
-
-    mock_scrapfly_error(status_code=410)
     assert parser.get_locations() == []
 
     parser = Wellfound.parser_class(item={}, api_data_format="html")
-    parser.get_link = lambda: "https://wellfound.com/jobs/12345"
-    mock_scrapfly_error(status_code=403)
+    parser.get_link = lambda: JOB_LINK
+    respx_mock.get(JOB_LINK).mock(return_value=httpx.Response(status_code=403))
 
     with (
-        pytest.raises(ScrapflyError),
+        pytest.raises(httpx.HTTPStatusError),
         patch.object(time, "sleep") as mocked_sleep,
     ):
         parser.get_locations()
@@ -230,28 +148,7 @@ def test_get_locations(respx_mock):
 
 def test_get_company_name_when_job_unavailable(respx_mock):
     parser = Wellfound.parser_class(item={}, api_data_format="html")
-    parser.get_link = lambda: "https://wellfound.com/jobs/12345"
-
-    respx_mock.get(SCRAPFLY_URL).mock(
-        return_value=httpx.Response(
-            status_code=200,
-            json={
-                "result": {
-                    "success": False,
-                    "status_code": 410,
-                    "log_url": "...",
-                    "error": {
-                        "message": "Gone",
-                        "retryable": False,
-                    },
-                    "url": "https://wellfound.com/jobs/12345",
-                    "content": "",
-                    "response_headers": {
-                        "Content-Type": "text/html; charset=utf-8",
-                    },
-                }
-            },
-        ),
-    )
+    parser.get_link = lambda: JOB_LINK
+    respx_mock.get(JOB_LINK).mock(return_value=httpx.Response(status_code=410))
 
     assert parser.get_company_name() is None

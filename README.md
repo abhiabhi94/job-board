@@ -117,11 +117,9 @@ In hope, that it helps to debug in case of an issue.
 
 ##### [WeWorkRemotely](https://weworkremotely.com)
 
-- Although, they have a public RSS feed, for some reason they seem to be
-using some sort of cloudfare protection that is blocking HTTP requests
-from scripts.
-
-- So [scrapfly](https://scrapfly.io) is used to bypass it.
+- They have a [public RSS feed](https://weworkremotely.com/remote-job-rss-feed),
+which is fetched directly. The detail page of every job is fetched as well,
+for the salary, skills, locations and company name.
 
 
 ##### [Remotive](https://remotive.com)
@@ -138,12 +136,12 @@ from scripts.
 #### [Wellfound](https://wellfound.com)
 - They have special mechanisms setup to stop scripts from scraping
   their website.
-- So [scrapfly](https://scrapfly.io) along with its ASP(Anti Scraping Protection)
-  feature is used to bypass them.
-    - Although this works, it makes the whole integration very slow
-      since it takes close to 50 - 200 seconds to scrape a single page.
-    - Total pages to scrape maybe around 20 - 40.
-    - So yeah, a better alternative that reliably works faster is welcome.
+- Requests are made directly, with browser like headers(`BROWSER_USER_AGENT`),
+  since the default user agent of the HTTP client gets a 403.
+    - The pages are fetched in small batches(`WELLFOUND_REQUESTS_BATCH_SIZE`)
+      and 403s are retried with a backoff, since they may still block clients
+      that send too many requests.
+    - Total pages to scrape maybe around 50.
 
 
 #### [Work At A Startup](https://workatastartup.com)

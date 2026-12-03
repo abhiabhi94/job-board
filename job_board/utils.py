@@ -4,7 +4,6 @@ from datetime import timezone
 from decimal import Decimal
 from functools import lru_cache
 from functools import partial
-from typing import Any
 from typing import Callable
 from typing import NamedTuple
 from typing import Type
@@ -102,126 +101,12 @@ def _build_symbol_to_code_map(locale: str = config.DEFAULT_LOCALE) -> dict[str, 
     return symbol_map
 
 
-SCRAPFLY_URL = "https://api.scrapfly.io/scrape"
-
-
-class ScrapflyError(httpx.HTTPStatusError):
-    """
-    Custom exception to handle errors from the Scrapfly API.
-    This is necessary because the Scrapfly API returns a 200 status code
-    even when there is an error in the response.
-    """
-
-    def __init__(
-        self,
-        message: str,
-        *,
-        request: httpx.Request,
-        response: httpx.Response,
-        is_retryable: bool = False,
-    ):
-        super().__init__(message=message, request=request, response=response)
-        self.message = message
-        self.request = request
-        self.response = response
-        self.is_retryable = is_retryable
-
-
-def _raise_for_status(response: httpx.Response) -> None:
-    """
-    Raises an HTTPStatusError if the response indicates an error.
-    Helps to handle the response from the Scrapfly API similar to
-    how httpx would handle it.
-    This is necessary because the Scrapfly API returns a 200 status code
-    even when there is an error in the response.
-
-    https://scrapfly.io/docs/scrape-api/errors#web_scraping_api_error
-    """
-    result = response.json()["result"]
-    logger.debug(f"Scrapfly monitoring link: {result['log_url']}")
-    if result["success"]:
-        return
-
-    status_code = result["status_code"]
-    url = result["url"]
-    actual_request = httpx.Request("GET", url)
-    actual_response = httpx.Response(
-        status_code=status_code,
-        request=actual_request,
-        content=result["content"],
-        headers=result["response_headers"],
-    )
-    error = result["error"]
-    raise ScrapflyError(
-        message=error["message"],
-        request=actual_request,
-        response=actual_response,
-        is_retryable=error["retryable"],
-    )
-
-
-def make_scrapfly_request(
-    url: str,
-    *,
-    timeout: int | None = None,
-    asp=False,
-    **kwargs: dict[str, Any],
-) -> dict[str, Any]:
-    params = _prepare_scrapfly_params(url, asp=asp, **kwargs)
-    if timeout is not None:
-        _timeout = timeout
-    elif asp:
-        # large timeout is required only when using asp.
-        _timeout = config.SCRAPFLY_REQUEST_TIMEOUT
-    else:
-        _timeout = config.DEFAULT_HTTP_TIMEOUT
-
-    with http_client(timeout=_timeout) as client:
-        # https://scrapfly.io/docs/scrape-api/getting-started#spec
-        response = client.get(
-            SCRAPFLY_URL,
-            params=params,
-        )
-    _raise_for_status(response)
-
-    return response.json()["result"]["content"]
-
-
-async def make_async_scrapfly_request(
-    url: str,
-    *,
-    asp=False,
-    **kwargs,
-) -> dict[str, Any]:
-    params = _prepare_scrapfly_params(url, asp=asp, **kwargs)
-    if asp:
-        # large timeout is required only when using asp.
-        timeout = config.SCRAPFLY_REQUEST_TIMEOUT
-    else:
-        timeout = config.DEFAULT_HTTP_TIMEOUT
-
-    async with async_http_client(timeout=timeout) as client:
-        # https://scrapfly.io/docs/scrape-api/getting-started#spec
-        response = await client.get(
-            SCRAPFLY_URL,
-            timeout=timeout,
-            params=params,
-        )
-
-    _raise_for_status(response)
-
-    return response.json()["result"]["content"]
-
-
-def _prepare_scrapfly_params(url: str, *, asp: bool, **kwargs: Any) -> dict[str, Any]:
-    params = {
-        "key": config.SCRAPFLY_API_KEY,
-        "url": url,
-        "asp": asp,
-        "debug": True,
-    }
-    params.update(kwargs)
-    return params
+# some portals reject requests that don't look like they come from a browser.
+BROWSER_HEADERS = {
+    "User-Agent": config.BROWSER_USER_AGENT,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 
 def retry_on_http_errors(

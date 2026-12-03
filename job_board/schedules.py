@@ -9,8 +9,8 @@ from job_board.scheduler import scheduler
 # Schedule individual portal jobs to isolate failures
 for portal_name in PORTALS:
     if portal_name == Wellfound.portal_name:
-        # wellfound is scheduled separately so that
-        # since it consumes a lot of scrapfly credits.
+        # wellfound is scheduled separately, since it needs a lot of
+        # requests and blocks clients that send too many of them.
         # This is to avoid running it multiple times a day.
         continue
 
