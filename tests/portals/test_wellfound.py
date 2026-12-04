@@ -8,7 +8,9 @@ from unittest.mock import patch
 import httpx
 import pytest
 
+from job_board import config
 from job_board.models import store_jobs
+from job_board.portals import wellfound as wellfound_module
 from job_board.portals.parser import Job
 from job_board.portals.wellfound import Wellfound
 from job_board.utils import EXCHANGE_RATE_API_URL
@@ -166,3 +168,41 @@ def test_fetch_jobs_skips_removed_jobs(wellfound, respx_mock, monkeypatch):
     )
 
     assert wellfound.fetch_jobs() == []
+
+
+def test_requests_go_through_wellfound_proxy(wellfound, monkeypatch):
+    proxies = []
+
+    class FakeClient:
+        def __init__(self, proxy=None):
+            proxies.append(proxy)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc_info):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc_info):
+            pass
+
+        def get(self, url):
+            return httpx.Response(200, text="detail")
+
+    class FakeAsyncClient(FakeClient):
+        async def get(self, url):
+            return httpx.Response(200, text="list")
+
+    monkeypatch.setattr(config, "WELLFOUND_PROXY", "socks5h://127.0.0.1:40000")
+    monkeypatch.setattr(wellfound_module, "browser_client", FakeClient)
+    monkeypatch.setattr(wellfound_module, "async_browser_client", FakeAsyncClient)
+    parser = Wellfound.parser_class(
+        item={"id": "1", "slug": "a"}, api_data_format="json"
+    )
+
+    assert parser._get_extra_info() == "detail"
+    assert asyncio.run(wellfound._make_request("https://wellfound.com/x")) == "list"
+    assert proxies == ["socks5h://127.0.0.1:40000"] * 2
