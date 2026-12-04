@@ -488,19 +488,28 @@ def get_anthropic_client() -> anthropic.Anthropic:
 
 
 def _tags_via_anthropic(prompt: str) -> dict:
-    response = get_anthropic_client().messages.parse(
+    # messages.create (not .parse): .parse validates the JSON before we could
+    # see stop_reason, so a truncated or refused reply would surface as an
+    # opaque ValidationError.
+    response = get_anthropic_client().messages.create(
         model=config.ANTHROPIC_MODEL,
         max_tokens=16000,
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": prompt}],
-        output_format=JobsTags,
-        # tag extraction is simple; low effort keeps thinking (and cost) minimal.
-        output_config={"effort": "low"},
+        output_config={
+            "format": {
+                "type": "json_schema",
+                "schema": anthropic.transform_schema(JobsTags),
+            },
+            # tag extraction is simple; low effort keeps thinking (and cost) low.
+            "effort": "low",
+        },
     )
     logger.debug(f"Anthropic request ID: {response._request_id}")
-    if response.stop_reason in ("refusal", "max_tokens"):
+    if response.stop_reason != "end_turn":
         raise ValueError(f"Anthropic stopped early: {response.stop_reason}")
-    return response.parsed_output.model_dump()
+    text = next(block.text for block in response.content if block.type == "text")
+    return JobsTags.model_validate_json(text).model_dump()
 
 
 @retry_on_http_errors(max_attempts=10, max_wait=5)
@@ -572,7 +581,14 @@ CRITICAL REQUIREMENTS:
 8. Do not assume or infer technologies not explicitly mentioned
 """  # noqa: E501
 
-    text = LLM_PROVIDERS[config.LLM_PROVIDER](prompt)
+    try:
+        extract_tags = LLM_PROVIDERS[config.LLM_PROVIDER]
+    except KeyError:
+        raise ValueError(
+            f"Unknown LLM_PROVIDER={config.LLM_PROVIDER!r}; "
+            f"expected one of {sorted(LLM_PROVIDERS)}"
+        ) from None
+    text = extract_tags(prompt)
     job_link_map = {j.link: j for j in jobs}
 
     job_with_tags = []
