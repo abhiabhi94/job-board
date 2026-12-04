@@ -50,9 +50,9 @@
           - certbot
           - python3-certbot-nginx
           - git
-          - acl  # lets root `become_user` unprivileged users
+          - acl # lets root `become_user` unprivileged users
           - postgresql
-          - python3-psycopg2  # needed by community.postgresql modules
+          - python3-psycopg2 # needed by community.postgresql modules
         state: present
     - name: Create database user
       community.postgresql.postgresql_user:
@@ -164,9 +164,8 @@
       changed_when: false
     - name: Bootstrap fresh database
       shell: >
-        {{ app_dir }}/venv/bin/python -c
-        "from job_board.init_db import init_db; init_db()"
-        && {{ app_dir }}/venv/bin/alembic stamp head
+        {{ app_dir }}/venv/bin/python -c "from job_board.init_db import init_db; init_db()" && {{ app_dir }}/venv/bin/alembic stamp head
+
       args:
         chdir: "{{ app_dir }}"
       become_user: "{{ app_user }}"
