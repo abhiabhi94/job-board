@@ -32,13 +32,27 @@ data "digitalocean_ssh_key" "keys" {
   name     = each.value
 }
 
+# Key GitHub Actions deploys with (private half is the SSH_PRIVATE_KEY secret).
+resource "digitalocean_ssh_key" "deploy" {
+  name       = "job-board-github-actions"
+  public_key = file("${path.module}/deploy_key.pub")
+}
+
 resource "digitalocean_droplet" "app" {
-  name     = "job-board"
-  image    = "ubuntu-24-04-x64"
-  region   = var.region
-  size     = var.size
-  ssh_keys = [for k in data.digitalocean_ssh_key.keys : k.id]
-  backups  = false
+  name   = "job-board"
+  image  = "ubuntu-24-04-x64"
+  region = var.region
+  size   = var.size
+  ssh_keys = concat(
+    [for k in data.digitalocean_ssh_key.keys : k.id],
+    [digitalocean_ssh_key.deploy.id],
+  )
+  backups = false
+
+  # ssh_keys only apply at creation; changing them would rebuild the droplet.
+  lifecycle {
+    ignore_changes = [ssh_keys]
+  }
 }
 
 resource "digitalocean_firewall" "app" {
