@@ -167,7 +167,7 @@ Jobs use case-insensitive unique constraints on links. Location codes validated 
 3. `filter_items()` removes old jobs and duplicates (by link)
 4. Each item parsed by portal-specific `JobParser` subclass
 5. Batch storage via `store_jobs()` using PostgreSQL `INSERT ... ON CONFLICT DO NOTHING`
-6. Tags extracted asynchronously using OpenAI API (gpt-4o-mini) in batches
+6. Tags extracted asynchronously by an LLM in batches: `LLM_PROVIDER=openai` (gpt-4o-mini) or `anthropic` (`claude-haiku-5-5`)
 
 ### Scheduler System
 
@@ -193,7 +193,7 @@ All config in `job_board/config.py`, loaded from `.env` (or `.test.env` when `EN
 
 **Critical environment variables**:
 - `DATABASE_URL`: PostgreSQL connection string
-- `OPENAI_API_KEY`: Required for tag extraction
+- `LLM_PROVIDER` (`openai` | `anthropic`) with `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`: tag extraction (`ANTHROPIC_MODEL` defaults to `claude-haiku-5-5`)
 - `WORK_AT_A_STARTUP_COOKIE` & `WORK_AT_A_STARTUP_CSRF_TOKEN`: Required for Work At A Startup
 - `ENV`: Set to `dev` for development, `test` for testing (auto-drops into pdb on exceptions)
 

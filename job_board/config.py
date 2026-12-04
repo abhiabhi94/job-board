@@ -29,7 +29,8 @@ DEFAULT_HTTP_TIMEOUT = int(os.getenv("DEFAULT_HTTP_TIMEOUT", 30))
 DEFAULT_CURRENCY = os.getenv("DEFAULT_CURRENCY", "USD")
 DEFAULT_CURRENCY_FRACTION_DIGITS = int(os.getenv("DEFAULT_CURRENCY_FRACTION_DIGITS", 2))
 DEFAULT_LOCALE = os.getenv("DEFAULT_LOCALE", "en_US")
-BATCH_TAG_FILLING_SIZE = int(os.getenv("BATCH_TAG_FILLING_SIZE", 50))
+# keep each LLM prompt well under 100K tokens (Claude Haiku 5.5 bills 5x above that)
+BATCH_TAG_FILLING_SIZE = int(os.getenv("BATCH_TAG_FILLING_SIZE", 25))
 
 BROWSER_USER_AGENT = os.getenv(
     "BROWSER_USER_AGENT",
@@ -38,6 +39,12 @@ BROWSER_USER_AGENT = os.getenv(
         "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     ),
 )
+# LLM used to extract tags from job descriptions: "openai" or "anthropic".
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+# cheapest current Claude model; enough for tag extraction.
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5")
+ANTHROPIC_MAX_RETRIES = int(os.getenv("ANTHROPIC_MAX_RETRIES", 5))
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 OPENAI_READ_TIMEOUT = int(os.getenv("OPENAI_READ_TIMEOUT", 100))  # seconds
