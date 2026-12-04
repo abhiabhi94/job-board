@@ -43,7 +43,8 @@ class BasePortal:
                 api_data_format=self.api_data_format,
             )
             job = parser.get_job()
-            jobs.append(job)
+            if job is not None:  # parsers return None for jobs that are gone
+                jobs.append(job)
         return jobs
 
     def filter_items(self, items: list[object]) -> list[object]:

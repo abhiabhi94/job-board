@@ -10,6 +10,7 @@ from lxml import html
 from job_board import config
 from job_board.logger import logger
 from job_board.portals.base import BasePortal
+from job_board.portals.parser import Job
 from job_board.portals.parser import JobParser
 from job_board.utils import async_http_client
 from job_board.utils import BROWSER_HEADERS
@@ -50,6 +51,12 @@ class Parser(JobParser):
             # the job is no longer available
             logger.info(f"[Wellfound]: Job {link} is no longer available.")
             return None
+
+    def get_job(self) -> Job | None:
+        # 410: the listing still shows a job whose page has been taken down.
+        if self.extra_info is None:
+            return None
+        return super().get_job()
 
     def get_is_remote(self):
         return self.item["remote"]
