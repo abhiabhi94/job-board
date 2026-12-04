@@ -144,8 +144,8 @@ All job portals inherit from `BasePortal` (in `job_board/portals/base.py`). Each
 Portals auto-register via `__init_subclass__` into the `PORTALS` dictionary using their `portal_name` attribute.
 
 **Important portal-specific notes**:
-- **WeWorkRemotely**: Fetches the public RSS feed and job detail pages directly
-- **Wellfound**: Requests are made directly with browser-like headers (`BROWSER_HEADERS` in `job_board/utils.py`); 403s are retried with backoff
+- **WeWorkRemotely**: RSS feed via httpx; job detail pages via `browser_client` (curl_cffi impersonating Chrome; Cloudflare 403s httpx's TLS fingerprint)
+- **Wellfound**: `browser_client`/`async_browser_client` (curl_cffi) through `WELLFOUND_PROXY`, a free Cloudflare WARP SOCKS5 proxy (`warp-proxy` service, set up by `infra/playbook.yml`), because Wellfound's Cloudflare blocks datacenter IPs. Detail pages are spaced by `WELLFOUND_DETAIL_DELAY` (default 0.75 s) to stay under its ~80/min rate limit. See `scrapfly-alternative.md`
 - **LinkedIn**: Uses the undocumented logged-out job search endpoints; searches remote jobs from the last 24 hours using `LINKEDIN_KEYWORDS`/`LINKEDIN_LOCATION`, capped at `LINKEDIN_MAX_PAGES` pages to stay under rate limits
 - **Work At A Startup**: Requires authenticated cookies (`WORK_AT_A_STARTUP_COOKIE` and `WORK_AT_A_STARTUP_CSRF_TOKEN`)
 - **Wellfound**: Needs many requests and may block busy clients, so it is scheduled separately, once a day at noon

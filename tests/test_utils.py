@@ -1,5 +1,9 @@
+import asyncio
+import threading
 from datetime import datetime
 from decimal import Decimal
+from http.server import BaseHTTPRequestHandler
+from http.server import HTTPServer
 from unittest import mock
 
 import httpx
@@ -8,6 +12,8 @@ from freezegun import freeze_time
 from pydantic import BaseModel
 
 from job_board import config
+from job_board.utils import async_browser_client
+from job_board.utils import browser_client
 from job_board.utils import EXCHANGE_RATE_API_URL
 from job_board.utils import EXCHANGE_RATE_FALLBACK_API_URL
 from job_board.utils import get_exchange_rate
@@ -193,3 +199,40 @@ def test_get_openai_schema():
     }
 
     assert schema == expected_schema
+
+
+@pytest.fixture
+def local_server():
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):  # path is the status code to answer with, e.g. /410
+            self.send_response(int(self.path.strip("/")))
+            self.end_headers()
+            self.wfile.write(b"hello")
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+
+
+def test_browser_client(local_server):
+    with browser_client() as client:
+        assert client.get(f"{local_server}/200").text == "hello"
+        with pytest.raises(httpx.HTTPStatusError) as exc_info:
+            client.get(f"{local_server}/410")
+
+    assert exc_info.value.response.status_code == 410
+
+
+def test_async_browser_client(local_server):
+    async def fetch(path):
+        async with async_browser_client() as client:
+            return (await client.get(f"{local_server}{path}")).text
+
+    assert asyncio.run(fetch("/200")) == "hello"
+    with pytest.raises(httpx.HTTPStatusError) as exc_info:
+        asyncio.run(fetch("/403"))
+    assert exc_info.value.response.status_code == 403

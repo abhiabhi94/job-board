@@ -53,6 +53,11 @@ WORK_AT_A_STARTUP_COOKIE = os.getenv("WORK_AT_A_STARTUP_COOKIE")
 WORK_AT_A_STARTUP_CSRF_TOKEN = os.getenv("WORK_AT_A_STARTUP_CSRF_TOKEN")
 # keep the concurrency low, to avoid getting blocked by wellfound.
 WELLFOUND_REQUESTS_BATCH_SIZE = int(os.getenv("WELLFOUND_REQUESTS_BATCH_SIZE", 5))
+# Wellfound's Cloudflare blocks datacenter IPs, so production routes it through
+# a free Cloudflare WARP SOCKS proxy (see infra/playbook.yml).
+WELLFOUND_PROXY = os.getenv("WELLFOUND_PROXY") or None
+# detail pages get rate limited (429) above ~80/min.
+WELLFOUND_DETAIL_DELAY = float(os.getenv("WELLFOUND_DETAIL_DELAY", 0.75))
 LINKEDIN_KEYWORDS = os.getenv("LINKEDIN_KEYWORDS", "software engineer")
 LINKEDIN_LOCATION = os.getenv("LINKEDIN_LOCATION", "Worldwide")
 # every page has 10 jobs, linkedin starts rate limiting after around 10 pages.

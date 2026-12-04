@@ -7,11 +7,29 @@ from job_board.connection import _test_session
 from job_board.connection import get_engine
 from job_board.init_db import init_db
 from job_board.models import BaseModel
+from job_board.portals import wellfound
+from job_board.portals import weworkremotely
+from job_board.utils import async_http_client
+from job_board.utils import http_client
 
 
 @pytest.fixture(autouse=True)
 def disable_real_http_requests(respx_mock):
     return
+
+
+@pytest.fixture(autouse=True)
+def browser_clients_use_httpx(monkeypatch):
+    # curl_cffi doesn't go through httpx, so respx can't mock it; portal tests
+    # use the httpx clients instead (browser clients are tested in test_utils).
+    monkeypatch.setattr(wellfound, "browser_client", lambda proxy=None: http_client())
+    monkeypatch.setattr(
+        wellfound, "async_browser_client", lambda proxy=None: async_http_client()
+    )
+    monkeypatch.setattr(
+        weworkremotely, "browser_client", lambda proxy=None: http_client()
+    )
+    monkeypatch.setattr(config, "WELLFOUND_DETAIL_DELAY", 0)
 
 
 @pytest.fixture

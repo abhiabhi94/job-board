@@ -36,6 +36,7 @@ dependencies = [
     "pandas<3",
     "alembic",
     "anthropic",
+    "curl_cffi",
 ]
 [project.optional-dependencies]
 dev = [

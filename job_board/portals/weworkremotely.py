@@ -12,6 +12,7 @@ from job_board.portals.parser import Money
 from job_board.portals.parser import SALARY_AMOUNT_REGEX
 from job_board.portals.parser import SALARY_RANGE_REGEX
 from job_board.portals.parser import SalaryRange
+from job_board.utils import browser_client
 from job_board.utils import http_client
 from job_board.utils import retry_on_http_errors
 
@@ -46,7 +47,8 @@ class Parser(JobParser):
 
     @retry_on_http_errors()
     def _get_extra_info(self) -> str:
-        with http_client() as client:
+        # job pages reject httpx's TLS fingerprint (403); the RSS feed doesn't.
+        with browser_client() as client:
             return client.get(self.get_link()).text
 
     def get_salary_range(self) -> SalaryRange:

@@ -8,7 +8,6 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from job_board import config
 from job_board.models import store_jobs
 from job_board.portals.parser import Job
 from job_board.portals.wellfound import Wellfound
@@ -64,17 +63,12 @@ def test_fetch_jobs(
             ]
         )
 
-    list_page_mocker = mock_list_pages()
+    mock_list_pages()
     with patch.object(asyncio, "sleep") as mocked_sleep:
         wellfound.parser_class.validate_recency = lambda x: True  # bypass recency check
         jobs = wellfound.fetch_jobs()
 
     mocked_sleep.assert_called_once()
-    user_agents = {
-        call.request.headers["User-Agent"]
-        for call in [*list_page_mocker.calls, *detail_page_mocker.calls]
-    }
-    assert user_agents == {config.BROWSER_USER_AGENT}
     # once each for every link
     assert detail_page_mocker.calls.call_count == len(jobs)
 

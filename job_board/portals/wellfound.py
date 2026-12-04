@@ -1,5 +1,6 @@
 import asyncio
 import json
+import time
 from datetime import datetime
 from datetime import timezone
 from typing import Any
@@ -12,9 +13,8 @@ from job_board.logger import logger
 from job_board.portals.base import BasePortal
 from job_board.portals.parser import Job
 from job_board.portals.parser import JobParser
-from job_board.utils import async_http_client
-from job_board.utils import BROWSER_HEADERS
-from job_board.utils import http_client
+from job_board.utils import async_browser_client
+from job_board.utils import browser_client
 from job_board.utils import retry_on_http_errors
 
 # wellfound intermittently blocks requests with a 403,
@@ -42,8 +42,9 @@ class Parser(JobParser):
     @retry_on_wellfound_errors
     def _get_extra_info(self) -> str | None:
         link = self.get_link()
+        time.sleep(config.WELLFOUND_DETAIL_DELAY)
         try:
-            with http_client(headers=BROWSER_HEADERS) as client:
+            with browser_client(proxy=config.WELLFOUND_PROXY) as client:
                 return client.get(link).text
         except httpx.HTTPStatusError as exception:
             if exception.response.status_code != 410:
@@ -164,7 +165,7 @@ class Wellfound(BasePortal):
 
     @retry_on_wellfound_errors
     async def _make_request(self, url: str) -> str:
-        async with async_http_client(headers=BROWSER_HEADERS) as client:
+        async with async_browser_client(proxy=config.WELLFOUND_PROXY) as client:
             response = await client.get(url)
         return response.text
 
