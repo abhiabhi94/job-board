@@ -85,3 +85,23 @@ resource "digitalocean_record" "a" {
 output "ip" {
   value = digitalocean_droplet.app.ipv4_address
 }
+
+# Namecheap email forwarding (e.g. admin@job-board.xyz), carried over from
+# the Namecheap zone when nameservers moved to DigitalOcean.
+resource "digitalocean_record" "mx" {
+  for_each = { eforward1 = 10, eforward2 = 10, eforward3 = 10, eforward4 = 15, eforward5 = 20 }
+  domain   = digitalocean_domain.main.id
+  type     = "MX"
+  name     = "@"
+  value    = "${each.key}.registrar-servers.com."
+  priority = each.value
+  ttl      = 1800
+}
+
+resource "digitalocean_record" "spf" {
+  domain = digitalocean_domain.main.id
+  type   = "TXT"
+  name   = "@"
+  value  = "v=spf1 include:spf.efwd.registrar-servers.com ~all"
+  ttl    = 1800
+}
