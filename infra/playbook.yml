@@ -145,8 +145,8 @@
       meta: flush_handlers
     - name: Check traffic through the WARP proxy goes via Cloudflare WARP
       command: >
-        curl -s --max-time 15 --socks5-hostname {{ warp_socks_address }}
-        https://www.cloudflare.com/cdn-cgi/trace
+        curl -s --max-time 15 --socks5-hostname {{ warp_socks_address }} https://www.cloudflare.com/cdn-cgi/trace
+
       register: warp_trace
       until: "'warp=on' in warp_trace.stdout"
       retries: 10
