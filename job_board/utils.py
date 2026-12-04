@@ -14,6 +14,7 @@ import pycountry
 import pydantic
 import sentry_sdk
 from babel.numbers import get_currency_symbol
+from curl_cffi import requests as curl_requests
 from jinja2 import Environment
 from jinja2 import FileSystemLoader
 from tenacity import retry
@@ -61,6 +62,61 @@ async_http_client = partial(
     http2=True,
     event_hooks={"response": [async_response_hook]},
 )
+
+
+def _raise_for_status(url: str, status_code: int) -> None:
+    # same exception as http_client's hook, so retry/410 handling keeps working.
+    if status_code >= 400:
+        request = httpx.Request("GET", url)
+        raise httpx.HTTPStatusError(
+            f"{status_code} for url {url}",
+            request=request,
+            response=httpx.Response(status_code, request=request),
+        )
+
+
+class browser_client:
+    """Sync client that looks like Chrome at the TLS/HTTP2 level (curl_cffi).
+
+    Cloudflare blocks httpx's fingerprint on some portals. `proxy` routes the
+    traffic elsewhere, e.g. through WARP when the server's IP itself is blocked.
+    """
+
+    def __init__(self, proxy: str | None = None):
+        self._session = curl_requests.Session(
+            impersonate="chrome", proxy=proxy, timeout=config.DEFAULT_HTTP_TIMEOUT
+        )
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_info):
+        self._session.close()
+
+    def get(self, url: str):
+        response = self._session.get(url)
+        _raise_for_status(url, response.status_code)
+        return response
+
+
+class async_browser_client:
+    """Async counterpart of `browser_client`."""
+
+    def __init__(self, proxy: str | None = None):
+        self._session = curl_requests.AsyncSession(
+            impersonate="chrome", proxy=proxy, timeout=config.DEFAULT_HTTP_TIMEOUT
+        )
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc_info):
+        await self._session.close()
+
+    async def get(self, url: str):
+        response = await self._session.get(url)
+        _raise_for_status(url, response.status_code)
+        return response
 
 
 jinja_env = Environment(
