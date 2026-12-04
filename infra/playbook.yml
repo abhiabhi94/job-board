@@ -25,6 +25,21 @@
         update_cache: yes
         upgrade: dist
         cache_valid_time: 3600
+    # 1 GB droplet: swap absorbs pip/migration memory spikes.
+    - name: Create swap file
+      shell: fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile
+      args:
+        creates: /swapfile
+    - name: Enable swap on boot
+      lineinfile:
+        path: /etc/fstab
+        line: /swapfile none swap sw 0 0
+    - name: Enable swap now
+      command: swapon -a
+      changed_when: false
+    - name: Add deadsnakes PPA (Python {{ python_version }} is not in Ubuntu LTS)
+      apt_repository:
+        repo: ppa:deadsnakes/ppa
     - name: Install system dependencies
       apt:
         name:
@@ -35,7 +50,21 @@
           - certbot
           - python3-certbot-nginx
           - git
+          - acl  # lets root `become_user` unprivileged users
+          - postgresql
+          - python3-psycopg2  # needed by community.postgresql modules
         state: present
+    - name: Create database user
+      community.postgresql.postgresql_user:
+        name: "{{ database_url | urlsplit('username') }}"
+        password: "{{ database_url | urlsplit('password') }}"
+      become_user: postgres
+      no_log: true
+    - name: Create database
+      community.postgresql.postgresql_db:
+        name: "{{ (database_url | urlsplit('path'))[1:] }}"
+        owner: "{{ database_url | urlsplit('username') }}"
+      become_user: postgres
     - name: Create application user
       user:
         name: "{{ app_user }}"
@@ -124,6 +153,24 @@
       notify:
         - restart jobboard
         - restart jobboard-scheduler
+    # Migrations assume tables exist, so a fresh DB is built from the models
+    # and stamped at head instead.
+    - name: Check database migration state
+      command: "{{ app_dir }}/venv/bin/alembic current"
+      args:
+        chdir: "{{ app_dir }}"
+      become_user: "{{ app_user }}"
+      register: alembic_current
+      changed_when: false
+    - name: Bootstrap fresh database
+      shell: >
+        {{ app_dir }}/venv/bin/python -c
+        "from job_board.init_db import init_db; init_db()"
+        && {{ app_dir }}/venv/bin/alembic stamp head
+      args:
+        chdir: "{{ app_dir }}"
+      become_user: "{{ app_user }}"
+      when: alembic_current.stdout | trim == ""
     - name: Run database migrations
       command: "{{ app_dir }}/venv/bin/alembic upgrade head"
       args:

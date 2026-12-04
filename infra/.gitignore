@@ -1,0 +1,4 @@
+.vault-password
+.secrets.yml
+terraform/.terraform/
+terraform/*.tfstate*
