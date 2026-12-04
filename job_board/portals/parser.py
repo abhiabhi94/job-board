@@ -7,6 +7,7 @@ from decimal import Decimal
 from functools import cached_property
 from typing import NamedTuple
 
+import anthropic
 import httpx
 import pycountry
 from babel.numbers import format_compact_currency
@@ -465,54 +466,51 @@ class JobParser:
         return STRING_LITERAL_REGEX.sub(escape_newlines, text)
 
 
+class JobTags(BaseModel):
+    link: str
+    tags: list[str]
+
+
+class JobsTags(BaseModel):
+    jobs: list[JobTags]
+
+
+SYSTEM_PROMPT = (
+    "You are an expert at structured data extraction. "
+    "You will extract technical tags from job postings."
+)
+
+
+def get_anthropic_client() -> anthropic.Anthropic:
+    return anthropic.Anthropic(
+        api_key=config.ANTHROPIC_API_KEY, max_retries=config.ANTHROPIC_MAX_RETRIES
+    )
+
+
+def _tags_via_anthropic(prompt: str) -> dict:
+    response = get_anthropic_client().messages.parse(
+        model=config.ANTHROPIC_MODEL,
+        max_tokens=16000,
+        system=SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": prompt}],
+        output_format=JobsTags,
+        # tag extraction is simple; low effort keeps thinking (and cost) minimal.
+        output_config={"effort": "low"},
+    )
+    logger.debug(f"Anthropic request ID: {response._request_id}")
+    if response.stop_reason in ("refusal", "max_tokens"):
+        raise ValueError(f"Anthropic stopped early: {response.stop_reason}")
+    return response.parsed_output.model_dump()
+
+
 @retry_on_http_errors(max_attempts=10, max_wait=5)
-def extract_job_tags_using_llm(jobs: list[Job]) -> list[Job]:
-    class JobTags(BaseModel):
-        link: str
-        tags: list[str]
-
-    class JobsTags(BaseModel):
-        jobs: list[JobTags]
-
-    job_data = [job.model_dump() for job in jobs]
-    if not job_data:
-        return []
-
-    input_links = [job.link for job in jobs]
-    job_data_length = len(job_data)
-    prompt = f"""
-You are a job analysis system. You MUST process EXACTLY {job_data_length} job postings and return EXACTLY {job_data_length} results.
-
-INPUT JOBS TO ANALYZE:
-{json.dumps(job_data, indent=2)}
-
-CRITICAL REQUIREMENTS:
-1. Process ALL {job_data_length} jobs - missing even one job is a FAILURE
-2. Use ONLY the exact links provided above - DO NOT create, modify, or hallucinate any links
-3. Your response must have EXACTLY {job_data_length} results with these EXACT links:
-   {list(input_links)}
-4. Extract MAXIMUM 5 tags per job (never exceed this limit)
-5. Only include technical skills, programming languages, frameworks, and tools explicitly mentioned in the job description
-6. Use standard industry terms in lowercase
-7. For non-technical jobs (HR, sales, marketing, management, etc.), return exactly: ["non-tech"]
-8. Do not assume or infer technologies not explicitly mentioned
-"""  # noqa: E501
-
+def _tags_via_openai(prompt: str) -> dict:
     schema = get_openai_schema(JobsTags)
     data = {
         "model": config.OPENAI_MODEL,
         "input": [
-            {
-                "role": "system",
-                "content": (
-                    "You are an expert at structured data extraction. "
-                    "You will extract technical tags from job postings."
-                ),
-            },
-            {
-                "role": "user",
-                "content": prompt,
-            },
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
         ],
         "text": {
             "format": {
@@ -540,7 +538,41 @@ CRITICAL REQUIREMENTS:
 
     result = response.json()
     logger.debug(f"OpenAI response ID: {result['id']}")
-    text = json.loads(result["output"][0]["content"][0]["text"])
+    return json.loads(result["output"][0]["content"][0]["text"])
+
+
+LLM_PROVIDERS = {
+    "anthropic": _tags_via_anthropic,
+    "openai": _tags_via_openai,
+}
+
+
+def extract_job_tags_using_llm(jobs: list[Job]) -> list[Job]:
+    job_data = [job.model_dump() for job in jobs]
+    if not job_data:
+        return []
+
+    input_links = [job.link for job in jobs]
+    job_data_length = len(job_data)
+    prompt = f"""
+You are a job analysis system. You MUST process EXACTLY {job_data_length} job postings and return EXACTLY {job_data_length} results.
+
+INPUT JOBS TO ANALYZE:
+{json.dumps(job_data, indent=2)}
+
+CRITICAL REQUIREMENTS:
+1. Process ALL {job_data_length} jobs - missing even one job is a FAILURE
+2. Use ONLY the exact links provided above - DO NOT create, modify, or hallucinate any links
+3. Your response must have EXACTLY {job_data_length} results with these EXACT links:
+   {list(input_links)}
+4. Extract MAXIMUM 5 tags per job (never exceed this limit)
+5. Only include technical skills, programming languages, frameworks, and tools explicitly mentioned in the job description
+6. Use standard industry terms in lowercase
+7. For non-technical jobs (HR, sales, marketing, management, etc.), return exactly: ["non-tech"]
+8. Do not assume or infer technologies not explicitly mentioned
+"""  # noqa: E501
+
+    text = LLM_PROVIDERS[config.LLM_PROVIDER](prompt)
     job_link_map = {j.link: j for j in jobs}
 
     job_with_tags = []

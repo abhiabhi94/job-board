@@ -3,17 +3,22 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from decimal import Decimal
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import httpx
 import pytest
 from lxml import html
 
+from job_board import config
+from job_board.portals import parser as parser_module
 from job_board.portals.base import BasePortal
 from job_board.portals.parser import extract_job_tags_using_llm
+from job_board.portals.parser import get_anthropic_client
 from job_board.portals.parser import InvalidSalary
 from job_board.portals.parser import Job
 from job_board.portals.parser import JobParser
+from job_board.portals.parser import JobsTags
 from job_board.portals.parser import OPENAI_RESPONSES_API_URL
 
 now = datetime.now(timezone.utc)
@@ -352,3 +357,64 @@ def test_parse_locations_from_jsonld_with_invalid_data(
         document = html.fromstring(data)
     locations = parser.parse_locations_from_json_ld(document)
     assert locations == expected_locations
+
+
+def _fake_anthropic_client(monkeypatch, parsed_output, stop_reason="end_turn"):
+    calls = []
+
+    def parse(**kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(
+            parsed_output=parsed_output, stop_reason=stop_reason, _request_id="req_1"
+        )
+
+    client = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+    monkeypatch.setattr(parser_module, "get_anthropic_client", lambda: client)
+    monkeypatch.setattr(config, "LLM_PROVIDER", "anthropic")
+    return calls
+
+
+def test_extract_job_tags_using_anthropic(monkeypatch):
+    jobs = [
+        Job(title="Backend Engineer", description="Python, Django", link="https://a/1"),
+        Job(title="Recruiter", description="Hiring people", link="https://a/2"),
+    ]
+    calls = _fake_anthropic_client(
+        monkeypatch,
+        JobsTags(
+            jobs=[
+                {"link": "https://a/1", "tags": ["python", "django"]},
+                {"link": "https://a/2", "tags": ["non-tech"]},
+            ]
+        ),
+    )
+
+    tagged = extract_job_tags_using_llm(jobs)
+
+    assert [(j.link, j.tags) for j in tagged] == [
+        ("https://a/1", ["python", "django"]),
+        ("https://a/2", ["non-tech"]),
+    ]
+    (call,) = calls
+    assert call["model"] == config.ANTHROPIC_MODEL
+    assert call["output_format"] is JobsTags
+    assert call["output_config"] == {"effort": "low"}
+    assert "temperature" not in call
+
+
+@pytest.mark.parametrize("stop_reason", ["refusal", "max_tokens"])
+def test_extract_job_tags_using_anthropic_stops_early(monkeypatch, stop_reason):
+    jobs = [Job(title="t", description="d", link="https://a/1")]
+    _fake_anthropic_client(monkeypatch, None, stop_reason=stop_reason)
+
+    with pytest.raises(ValueError, match=stop_reason):
+        extract_job_tags_using_llm(jobs)
+
+
+def test_get_anthropic_client(monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "test-key")
+
+    client = get_anthropic_client()
+
+    assert client.api_key == "test-key"
+    assert client.max_retries == config.ANTHROPIC_MAX_RETRIES
