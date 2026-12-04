@@ -1,6 +1,8 @@
 from datetime import datetime
 from datetime import timezone
 
+from httpx import codes
+from httpx import HTTPStatusError
 from lxml import html
 from lxml import objectify
 
@@ -47,15 +49,28 @@ class Parser(JobParser):
             or "global" in locations
         )
 
-    def get_extra_info(self) -> html.HtmlElement:
+    def get_extra_info(self) -> html.HtmlElement | None:
         link = self.get_link()
         with http_client() as client:
-            response = client.get(link)
+            try:
+                response = client.get(link)
+            except HTTPStatusError as e:
+                # The feed keeps listing jobs whose page has been taken down.
+                if e.response.status_code == codes.NOT_FOUND:
+                    return None
+                raise
 
         return html.fromstring(response.content)
 
+    def validate_recency(self, cutoff_date: datetime | None = None) -> bool:
+        if self.extra_info is None:
+            return False
+        return super().validate_recency(cutoff_date)
+
     def get_posted_on(self):
         detail_page = self.extra_info
+        if detail_page is None:
+            return None
         try:
             (time_tag,) = detail_page.cssselect("time[datetime]")
         except ValueError:

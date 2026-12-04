@@ -85,7 +85,7 @@ def test_fetch_jobs(
 
     assert isinstance(job, Job)
     assert job.title == "Python Developer"
-    assert job.description is not None
+    assert job.description.startswith("<p>Founding Software Engineer")
     assert job.link == "https://wellfound.com/jobs/2747178-python-developer"
     assert job.min_salary is None
     assert job.max_salary is None
@@ -152,3 +152,4 @@ def test_get_company_name_when_job_unavailable(respx_mock):
     respx_mock.get(JOB_LINK).mock(return_value=httpx.Response(status_code=410))
 
     assert parser.get_company_name() is None
+    assert parser.get_description() is None

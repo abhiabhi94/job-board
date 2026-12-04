@@ -66,8 +66,11 @@ class Parser(JobParser):
     def get_title(self):
         return self.item["title"]
 
-    def get_description(self):
-        return self.item["description"]
+    def get_description(self) -> str | None:
+        # Listing data no longer carries the description; the detail page does.
+        data = self.parse_json_ld(self.extra_info)
+        if data is not None:
+            return data.get("description")
 
     def get_salary_range(self):
         compensation = self.item["compensation"]

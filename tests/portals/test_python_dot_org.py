@@ -4,6 +4,7 @@ from datetime import date
 import httpx
 import pytest
 from lxml import html
+from lxml import objectify
 
 from job_board.portals import PythonDotOrg
 
@@ -12,6 +13,7 @@ def test_fetch_jobs(
     respx_mock,
     load_response,
     db_session,
+    monkeypatch,
 ):
     sample_rss_feed = load_response("python_dot_org.rss")
     sample_jobs_html = load_response("python_sample_job.html")
@@ -31,7 +33,7 @@ def test_fetch_jobs(
     )
 
     portal = PythonDotOrg()
-    portal.parser_class.validate_recency = lambda x: True
+    monkeypatch.setattr(portal.parser_class, "validate_recency", lambda x: True)
     jobs = portal.fetch_jobs()
     assert len(jobs) == 20
     job = jobs[0]
@@ -73,3 +75,36 @@ def test_parse_company_name(detail_page, expected_company_name):
     detail_page = html.fromstring(detail_page)
     company_name = Parser._get_company_name(detail_page)
     assert company_name == expected_company_name
+
+
+def test_removed_listing_is_not_recent(respx_mock):
+    link = "https://www.python.org/jobs/8131/"
+    respx_mock.get(link).mock(return_value=httpx.Response(status_code=404))
+    item = objectify.fromstring(f"<item><link>{link}</link></item>")
+    parser = PythonDotOrg.parser_class(item=item, api_data_format="xml")
+
+    assert parser.validate_recency() is False
+    assert parser.get_posted_on() is None
+
+
+def test_detail_page_server_error_is_raised(respx_mock):
+    link = "https://www.python.org/jobs/8131/"
+    respx_mock.get(link).mock(return_value=httpx.Response(status_code=500))
+    item = objectify.fromstring(f"<item><link>{link}</link></item>")
+    parser = PythonDotOrg.parser_class(item=item, api_data_format="xml")
+
+    with pytest.raises(httpx.HTTPStatusError):
+        parser.validate_recency()
+
+
+def test_old_listing_is_not_recent(respx_mock, load_response):
+    link = "https://www.python.org/jobs/7831/"
+    respx_mock.get(link).mock(
+        return_value=httpx.Response(
+            text=load_response("python_sample_job.html"), status_code=200
+        )
+    )
+    item = objectify.fromstring(f"<item><link>{link}</link></item>")
+    parser = PythonDotOrg.parser_class(item=item, api_data_format="xml")
+
+    assert parser.validate_recency() is False
