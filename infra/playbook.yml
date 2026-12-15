@@ -29,6 +29,14 @@
       systemd:
         daemon_reload: yes
   tasks:
+    # infra/ssh_keys is the full list of keys that can log in as root.
+    # exclusive: any key not in that folder is removed, so deleting a
+    # machine's .pub file revokes it on the next deploy.
+    - name: Sync root SSH keys with infra/ssh_keys
+      authorized_key:
+        user: root
+        key: "{{ query('file', *query('fileglob', 'ssh_keys/*.pub')) | join('\n') }}"
+        exclusive: true
     - name: Update system packages
       apt:
         update_cache: yes

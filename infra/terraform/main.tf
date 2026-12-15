@@ -22,20 +22,25 @@ variable "size" {
   default = "s-1vcpu-1gb"
 }
 
-variable "ssh_key_names" {
-  description = "Existing DO SSH keys allowed to log in as root."
-  default     = ["krishna-mac", "abhi-lenovo-ideapad-330"]
+# One DO account key per file in infra/ssh_keys, named after the file.
+# Deleting a file removes the key from the account here and from the
+# droplet on the next deploy (see the playbook).
+resource "digitalocean_ssh_key" "keys" {
+  for_each   = fileset("${path.module}/../ssh_keys", "*.pub")
+  name       = trimsuffix(each.value, ".pub")
+  public_key = file("${path.module}/../ssh_keys/${each.value}")
 }
 
-data "digitalocean_ssh_key" "keys" {
-  for_each = toset(var.ssh_key_names)
-  name     = each.value
+moved {
+  from = digitalocean_ssh_key.deploy
+  to   = digitalocean_ssh_key.keys["job-board-github-actions.pub"]
 }
 
-# Key GitHub Actions deploys with (private half is the SSH_PRIVATE_KEY secret).
-resource "digitalocean_ssh_key" "deploy" {
-  name       = "job-board-github-actions"
-  public_key = file("${path.module}/deploy_key.pub")
+# Already in the DO account before Terraform managed keys. One-off: delete
+# this block once an apply has imported it into state.
+import {
+  to = digitalocean_ssh_key.keys["krishna-mac.pub"]
+  id = "44779867"
 }
 
 resource "digitalocean_droplet" "app" {
@@ -43,11 +48,10 @@ resource "digitalocean_droplet" "app" {
   image  = "ubuntu-24-04-x64"
   region = var.region
   size   = var.size
-  ssh_keys = concat(
-    [for k in data.digitalocean_ssh_key.keys : k.id],
-    [digitalocean_ssh_key.deploy.id],
-  )
-  backups = false
+  # GitHub Actions key (private half is the SSH_PRIVATE_KEY secret) is the
+  # only one set at creation; the first deploy installs the rest.
+  ssh_keys = [digitalocean_ssh_key.keys["job-board-github-actions.pub"].id]
+  backups  = false
 
   # ssh_keys only apply at creation; changing them would rebuild the droplet.
   lifecycle {
