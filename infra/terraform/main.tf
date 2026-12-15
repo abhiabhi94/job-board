@@ -36,7 +36,8 @@ moved {
   to   = digitalocean_ssh_key.keys["job-board-github-actions.pub"]
 }
 
-# Already in the DO account before Terraform managed keys.
+# Already in the DO account before Terraform managed keys. One-off: delete
+# this block once an apply has imported it into state.
 import {
   to = digitalocean_ssh_key.keys["krishna-mac.pub"]
   id = "44779867"
