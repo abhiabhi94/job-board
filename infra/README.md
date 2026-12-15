@@ -130,3 +130,23 @@ Before first deployment(should be automated in future as well):
 - [ ] Domain DNS pointing to server
 - [ ] Secrets file created and encrypted
 - [ ] Firewall configured (ports 80, 443, 22)
+
+## Terraform in CD
+
+`infra/terraform/` runs in the **Deploy Job Board** workflow: pushes to `main`
+run `terraform apply` before Ansible. PRs don't run Terraform (the `deployment`
+environment only allows `main`), so run `terraform plan` locally to preview. State
+lives in HCP Terraform (org `fitavatar`, workspace `job-board`, execution mode
+**Local**). The droplet and DNS records have `prevent_destroy`, so a change that
+would recreate them fails instead.
+
+GitHub secrets (environment `deployment`):
+
+- `TF_API_TOKEN` - HCP Terraform user or team token
+- `DIGITALOCEAN_TOKEN` - DigitalOcean token with write scope
+
+`imports.tf` adopts the existing resources on the first run, so the old local
+`terraform.tfstate` isn't needed. After that run, delete `imports.tf`, plus the
+`krishna-mac.pub` `import` block and the `moved` block in `main.tf`, and stop
+applying from laptops (`terraform login` then `terraform init` to use the shared
+state locally).

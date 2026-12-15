@@ -5,9 +5,42 @@ on:
     branches: [ main ]
   workflow_dispatch:  # Allows manual triggering
 
+# Queue runs instead of failing on the HCP state lock or overlapping Ansible.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
+  # Apply infra changes before Ansible configures the droplet.
+  terraform:
+    runs-on: ubuntu-latest
+    environment: deployment
+    defaults:
+      run:
+        working-directory: infra/terraform
+    env:
+      TF_TOKEN_app_terraform_io: ${{ secrets.TF_API_TOKEN }}
+      DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
+      TF_IN_AUTOMATION: "true"
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+
+    - name: Terraform init
+      run: terraform init -input=false
+
+    - name: Terraform fmt
+      run: terraform fmt -check
+
+    - name: Terraform apply
+      run: terraform apply -input=false -auto-approve
+
   deploy:
+    needs: terraform
     runs-on: ubuntu-latest
     environment: deployment
 

@@ -1,4 +1,14 @@
 terraform {
+  # State lives in HCP Terraform (free tier) so CD can plan/apply. The
+  # workspace uses "Local" execution: runs happen in GitHub Actions, HCP only
+  # stores state and holds the lock. Auth: TF_TOKEN_app_terraform_io.
+  cloud {
+    organization = "fitavatar"
+    workspaces {
+      name = "job-board"
+    }
+  }
+
   required_providers {
     digitalocean = {
       source  = "digitalocean/digitalocean"
@@ -54,8 +64,10 @@ resource "digitalocean_droplet" "app" {
   backups  = false
 
   # ssh_keys only apply at creation; changing them would rebuild the droplet.
+  # prevent_destroy makes any plan that would destroy/recreate it fail.
   lifecycle {
-    ignore_changes = [ssh_keys]
+    ignore_changes  = [ssh_keys]
+    prevent_destroy = true
   }
 }
 
@@ -89,6 +101,10 @@ resource "digitalocean_firewall" "app" {
 
 resource "digitalocean_domain" "main" {
   name = var.domain
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "digitalocean_record" "a" {
@@ -98,6 +114,10 @@ resource "digitalocean_record" "a" {
   name     = each.value
   value    = digitalocean_droplet.app.ipv4_address
   ttl      = 300
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 output "ip" {
@@ -114,6 +134,10 @@ resource "digitalocean_record" "mx" {
   value    = "${each.key}.registrar-servers.com."
   priority = each.value
   ttl      = 1800
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "digitalocean_record" "spf" {
@@ -122,4 +146,8 @@ resource "digitalocean_record" "spf" {
   name   = "@"
   value  = "v=spf1 include:spf.efwd.registrar-servers.com ~all"
   ttl    = 1800
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
