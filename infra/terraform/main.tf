@@ -41,18 +41,6 @@ resource "digitalocean_ssh_key" "keys" {
   public_key = file("${path.module}/../ssh_keys/${each.value}")
 }
 
-moved {
-  from = digitalocean_ssh_key.deploy
-  to   = digitalocean_ssh_key.keys["job-board-github-actions.pub"]
-}
-
-# Already in the DO account before Terraform managed keys. One-off: delete
-# this block once an apply has imported it into state.
-import {
-  to = digitalocean_ssh_key.keys["krishna-mac.pub"]
-  id = "44779867"
-}
-
 resource "digitalocean_droplet" "app" {
   name   = "job-board"
   image  = "ubuntu-24-04-x64"

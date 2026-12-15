@@ -145,8 +145,5 @@ GitHub secrets (environment `deployment`):
 - `TF_API_TOKEN` - HCP Terraform user or team token
 - `DIGITALOCEAN_TOKEN` - DigitalOcean token with write scope
 
-`imports.tf` adopts the existing resources on the first run, so the old local
-`terraform.tfstate` isn't needed. After that run, delete `imports.tf`, plus the
-`krishna-mac.pub` `import` block and the `moved` block in `main.tf`, and stop
-applying from laptops (`terraform login` then `terraform init` to use the shared
-state locally).
+Don't apply from laptops; CD owns applies. To use the shared state locally
+(e.g. for `terraform plan`), run `terraform login` then `terraform init`.
