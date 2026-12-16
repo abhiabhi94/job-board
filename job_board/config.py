@@ -28,6 +28,8 @@ LOG_DIR = os.getenv("LOG_DIR", BASE_DIR / "logs")
 # days before which we should ignore jobs
 JOB_AGE_LIMIT_DAYS = int(os.getenv("JOB_AGE_LIMIT_DAYS", 90))
 DEFAULT_HTTP_TIMEOUT = int(os.getenv("DEFAULT_HTTP_TIMEOUT", 30))
+# cap on how long to honour a server's Retry-After header, in seconds.
+MAX_RETRY_AFTER_SECONDS = int(os.getenv("MAX_RETRY_AFTER_SECONDS", 60))
 DEFAULT_CURRENCY = os.getenv("DEFAULT_CURRENCY", "USD")
 DEFAULT_CURRENCY_FRACTION_DIGITS = int(os.getenv("DEFAULT_CURRENCY_FRACTION_DIGITS", 2))
 DEFAULT_LOCALE = os.getenv("DEFAULT_LOCALE", "en_US")
@@ -64,7 +66,7 @@ LINKEDIN_KEYWORDS = os.getenv("LINKEDIN_KEYWORDS", "software engineer")
 LINKEDIN_LOCATION = os.getenv("LINKEDIN_LOCATION", "Worldwide")
 # every page has 10 jobs, linkedin starts rate limiting after around 10 pages.
 LINKEDIN_MAX_PAGES = int(os.getenv("LINKEDIN_MAX_PAGES", 10))
-HIMALAYAS_REQUESTS_BATCH_SIZE = int(os.getenv("HIMALAYAS_REQUESTS_BATCH_SIZE", 10))
+HIMALAYAS_API_KEY = os.getenv("HIMALAYAS_API_KEY")
 
 # Sentry configuration
 SENTRY_DSN = os.getenv("SENTRY_DSN")

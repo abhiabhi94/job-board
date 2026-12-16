@@ -1,12 +1,10 @@
-import asyncio
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from decimal import Decimal
 from typing import Any
-from typing import Dict
-from typing import List
 
+import httpx
 from lxml import html
 
 from job_board import config
@@ -15,8 +13,8 @@ from job_board.portals.base import BasePortal
 from job_board.portals.parser import JobParser
 from job_board.portals.parser import Money
 from job_board.portals.parser import SalaryRange
-from job_board.utils import async_http_client
 from job_board.utils import get_iso2
+from job_board.utils import http_client
 from job_board.utils import retry_on_http_errors
 
 
@@ -111,91 +109,61 @@ class Himalayas(BasePortal):
                 config.JOB_AGE_LIMIT_DAYS
             )
 
-        return asyncio.run(self.fetch_all_pages(cutoff_date=cutoff_date))
+        return self.fetch_all_pages(cutoff_date=cutoff_date)
 
-    async def fetch_all_pages(self, cutoff_date: datetime) -> List[Dict[str, Any]]:
+    def fetch_all_pages(self, cutoff_date: datetime) -> list[dict[str, Any]]:
         """
-        Fetch all pages of job listings concurrently with proper error handling
-        """
-        return await self._fetch_all_pages(cutoff_date)
+        Walk the feed, newest first, with the API's cursor
+        until a page is entirely older than `cutoff_date`.
 
-    async def _fetch_all_pages(self, cutoff_date: datetime) -> List[Dict[str, Any]]:
+        The search endpoint (/jobs/api/search) with a few engineering terms
+        would fetch fewer irrelevant jobs, but it isn't used because:
+        - `sort=recent` is only roughly newest first. In a check on
+          Dec 16, 2026 with q="software engineer", about 17% of the jobs
+          newer than a 2-day cutoff came after the first page that was
+          entirely older, so stopping at the cutoff would miss them.
+        - It pages by page number with no cursor, and results are capped
+          at 5,000 per query.
+        """
         jobs_data = []
-        jobs_fetched = 0
-        # First request to get total count
-        response = await self._make_async_request(
-            params={"offset": 0, "limit": MAX_JOBS_PER_REQUEST}
-        )
-        total_jobs = response["totalCount"]
-        job_data = response["jobs"]
-        jobs_data.extend(job_data)
-        jobs_fetched += len(job_data)
+        params = {"limit": MAX_JOBS_PER_REQUEST}
+        with http_client(headers=self.get_headers()) as client:
+            while True:
+                response = self._make_request(client, params=params)
+                page_jobs = response["jobs"]
+                jobs_data.extend(page_jobs)
+                logger.info(f"[Himalayas]: Fetched {len(jobs_data)} jobs")
 
-        logger.info(
-            f"[Himalayas]: Fetched {jobs_fetched} of {total_jobs} jobs, "
-            f"Remaining: {total_jobs - jobs_fetched}"
-        )
-
-        # Create batch tasks for remaining jobs
-        while jobs_fetched < total_jobs:
-            batch_tasks = []
-            # Create batch of requests
-            for batch_index in range(config.HIMALAYAS_REQUESTS_BATCH_SIZE):
-                batch_offset = jobs_fetched + (batch_index * 20)
-                if batch_offset >= total_jobs:
+                next_cursor = response.get("nextCursor")
+                if not next_cursor:
                     break
 
-                batch_tasks.append(
-                    self._make_async_request(
-                        params={"offset": batch_offset, "limit": 20},
-                    )
-                )
-
-            if not batch_tasks:
-                break
-
-            # Execute all tasks in the batch concurrently
-            # Since we're using tenacity for retries,
-            # we don't need to handle exceptions here
-            async with asyncio.TaskGroup() as tg:
-                tasks = [tg.create_task(task) for task in batch_tasks]
-
-            # Wait for all tasks to complete and collect results
-            task_results = [t.result() for t in tasks]
-
-            for result in task_results:
-                batch_jobs = result["jobs"]
-                jobs_data.extend(batch_jobs)
-                jobs_fetched += len(batch_jobs)
-
-                logger.info(
-                    f"[Himalayas]: Fetched {jobs_fetched} of {total_jobs} jobs, "
-                    f"Remaining: {total_jobs - jobs_fetched}"
-                )
-
-                if jobs_fetched >= total_jobs:
-                    break
-                # Check if all jobs in this batch are older than cutoff
-                for job in batch_jobs:
-                    parser = self.parser_class(
+                if not any(
+                    self.parser_class(
                         item=job, api_data_format=self.api_data_format
-                    )
-                    if parser.validate_recency(cutoff_date):
-                        break
-                else:  # All jobs in this batch are older than cutoff
+                    ).validate_recency(cutoff_date)
+                    for job in page_jobs
+                ):
                     logger.info(
                         f"[Himalayas]: No more jobs to fetch. "
-                        f"{cutoff_date=}, {jobs_fetched=}"
+                        f"{cutoff_date=}, jobs_fetched={len(jobs_data)}"
                     )
-                    return jobs_data
+                    break
+
+                params = {"limit": MAX_JOBS_PER_REQUEST, "cursor": next_cursor}
 
         return jobs_data
 
+    def get_headers(self) -> dict[str, str]:
+        if config.HIMALAYAS_API_KEY:
+            return {"Authorization": f"Bearer {config.HIMALAYAS_API_KEY}"}
+        return {}
+
     @retry_on_http_errors(max_attempts=10, min_wait=1.5, max_wait=20)
-    async def _make_async_request(self, params: Dict[str, Any]) -> Dict[str, Any]:
-        async with async_http_client() as client:
-            response = await client.get(self.url, params=params)
-        return response.json()
+    def _make_request(
+        self, client: httpx.Client, params: dict[str, Any]
+    ) -> dict[str, Any]:
+        return client.get(self.url, params=params).json()
 
     def get_items(self, jobs_data) -> list:
         return jobs_data

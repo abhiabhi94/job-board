@@ -188,10 +188,32 @@ def retry_on_http_errors(
     return retry(
         stop=stop_after_attempt(max_attempts),
         retry=retry_if_exception(lambda e: _is_retryable(e, additional_status_codes)),
-        wait=wait_exponential(min=min_wait, multiplier=wait_multiplier, max=max_wait),
+        wait=_wait_for_retry_after(
+            fallback=wait_exponential(
+                min=min_wait, multiplier=wait_multiplier, max=max_wait
+            )
+        ),
         before_sleep=_before_sleep_logging,
         reraise=True,
     )
+
+
+def _wait_for_retry_after(fallback: Callable) -> Callable:
+    """
+    Waits for the seconds in the response's Retry-After header, when the
+    server sends one, capped at `config.MAX_RETRY_AFTER_SECONDS`.
+    Otherwise falls back to `fallback`.
+    """
+
+    def wait(retry_state: RetryCallState) -> float:
+        exception = retry_state.outcome.exception()
+        if isinstance(exception, httpx.HTTPStatusError):
+            retry_after = exception.response.headers.get("Retry-After", "")
+            if retry_after.isdigit():
+                return min(int(retry_after), config.MAX_RETRY_AFTER_SECONDS)
+        return fallback(retry_state)
+
+    return wait
 
 
 def _before_sleep_logging(retry_state: RetryCallState) -> None:
