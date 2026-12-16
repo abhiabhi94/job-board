@@ -19,6 +19,10 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           track_progress: true # ✨ Enables tracking comments
+          # Bot-authored PRs are skipped by default. Dependabot runs read
+          # secrets from the Dependabot secret store, so
+          # CLAUDE_CODE_OAUTH_TOKEN must be added there too.
+          allowed_bots: "dependabot[bot]"
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}

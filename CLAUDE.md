@@ -150,6 +150,12 @@ Portals auto-register via `__init_subclass__` into the `PORTALS` dictionary usin
 - **Work At A Startup**: Requires authenticated cookies (`WORK_AT_A_STARTUP_COOKIE` and `WORK_AT_A_STARTUP_CSRF_TOKEN`)
 - **Wellfound**: Needs many requests and may block busy clients, so it is scheduled separately, once a day at noon
 
+### Dependencies
+
+Python dependencies are declared in `pyproject.toml` and locked, with hashes, in `uv.lock`. Run `uv lock` after changing `pyproject.toml`; CI runs `uv sync --locked` and fails if the lock is stale. Production installs only the hashed pins (`uv export` → `pip install --require-hashes`) plus the app wheel built in the deploy workflow.
+
+Dependabot (`.github/dependabot.yml`) opens weekly updates for uv, npm and GitHub Actions. `dependabot-automerge.yml` enables auto-merge on non-major Dependabot PRs, so they merge once the required checks pass.
+
 ### Database Models
 
 Core models in `job_board/models.py`:

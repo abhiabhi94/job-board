@@ -44,18 +44,19 @@ jobs:
         ssl: true
       id: postgres
 
+    - uses: astral-sh/setup-uv@v6
+
+    # --locked: test the exact versions prod installs, and fail if uv.lock
+    # is out of date with pyproject.toml.
     - name: Install dependencies
-      run: |
-        pip install --upgrade pip setuptools wheel
-        pip install -e ".[dev]"
+      run: uv sync --locked --extra dev
 
     - name: Tests
       env:
         ENV: test
       run: |
-        pip install -e ".[dev]"
-        coverage run -m pytest
-        coverage xml
+        uv run --no-sync coverage run -m pytest
+        uv run --no-sync coverage xml
 
     - name: Upload coverage artifact
       uses: actions/upload-artifact@v4

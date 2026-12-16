@@ -53,6 +53,17 @@ jobs:
       with:
         python-version: '3.13'
 
+    - name: Setup uv
+      uses: astral-sh/setup-uv@v6
+
+    # The droplet installs only these: hashed pins from uv.lock and the app
+    # wheel (see infra/playbook.yml).
+    - name: Export locked requirements and build app wheel
+      run: |
+        uv export --locked --no-dev --no-emit-project \
+          --format requirements-txt -o infra/build/requirements.txt
+        uv build --wheel -o infra/build
+
     - name: Install SSH key
       uses: shimataro/ssh-key-action@v2
       with:

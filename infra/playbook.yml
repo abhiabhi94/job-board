@@ -261,20 +261,25 @@
     - name: Create virtual environment
       command: "python{{ python_version }} -m venv {{ app_dir }}/venv"
       become_user: "{{ app_user }}"
-    - name: Upgrade pip in virtual environment
-      pip:
-        name:
-          - pip
-          - setuptools
-          - wheel
-        state: latest
-        virtualenv: "{{ app_dir }}/venv"
+    # The deploy workflow exports requirements.txt (with hashes) from uv.lock
+    # and builds the app wheel, so nothing unpinned is installed here.
+    - name: Copy locked requirements and app wheel from runner
+      copy:
+        src: "{{ playbook_dir }}/build/"
+        dest: "{{ app_dir }}/build/"
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: '0644'
+    - name: Install locked dependencies
+      command: >-
+        {{ app_dir }}/venv/bin/pip install --no-cache-dir --require-hashes --only-binary :all: -r {{ app_dir }}/build/requirements.txt
       become_user: "{{ app_user }}"
-    - name: Install application package
-      pip:
-        name: "."
-        virtualenv: "{{ app_dir }}/venv"
-        chdir: "{{ app_dir }}"
+      notify:
+        - restart jobboard
+        - restart jobboard-scheduler
+    - name: Install application wheel
+      shell: >-
+        {{ app_dir }}/venv/bin/pip install --no-cache-dir --no-deps {{ app_dir }}/build/job_board-*.whl
       become_user: "{{ app_user }}"
       notify:
         - restart jobboard
