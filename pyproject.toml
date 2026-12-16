@@ -33,7 +33,7 @@ dependencies = [
     "sentry-sdk[flask]>=3.1,<4",
     "country_converter",
     # country_converter is not compatible with pandas 3 yet.
-    "pandas<3",
+    "pandas<4",
     "alembic",
     "anthropic",
     "curl_cffi",
