@@ -16,7 +16,7 @@ dependencies = [
     "markdown",
     "google-api-python-client",
     # 2.1 switched the default postgresql driver to psycopg(v3).
-    "sqlalchemy<2.1",
+    "sqlalchemy<2.2",
     "psycopg2-binary",
     "python-dotenv",
     "apscheduler",
