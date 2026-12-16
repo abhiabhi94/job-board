@@ -115,6 +115,8 @@ HIMALAYAS_API_KEY = get_secret("HIMALAYAS_API_KEY")
 # Sentry configuration
 SENTRY_DSN = get_secret("SENTRY_DSN")
 SENTRY_TRACES_SAMPLE_RATE = os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.1")
+# The status page links each failed run to its event through this search.
+SENTRY_ISSUES_URL = os.getenv("SENTRY_ISSUES_URL", "https://abhi-zj.sentry.io/issues/")
 
 if ENV != "dev":
     sentry_sdk.init(

@@ -313,10 +313,11 @@ def log_to_sentry(exception: Exception, service_name: str, tags=None) -> str | N
     if config.ENV == "dev":
         return None
 
-    scope = sentry_sdk.get_current_scope()
-    for tag_name, tag_value in tags.items():
-        scope.set_tag(tag_name, tag_value)
-    event_id = sentry_sdk.capture_exception(exception)
+    # A new scope keeps these tags off later, unrelated events.
+    with sentry_sdk.new_scope() as scope:
+        for tag_name, tag_value in tags.items():
+            scope.set_tag(tag_name, tag_value)
+        event_id = sentry_sdk.capture_exception(exception)
 
     # WARNING keeps this line out of Sentry issues (event_level=ERROR), so the
     # capture above stays the only issue for this exception.

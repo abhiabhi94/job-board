@@ -3,6 +3,7 @@ from job_board import models
 from job_board.models import Job
 from job_board.portals import PORTALS
 from job_board.portals import Wellfound
+from job_board.portals.models import PortalRun
 from job_board.scheduler import scheduler
 
 
@@ -36,6 +37,7 @@ def fetch_wellfound_jobs():
 @scheduler.schedule(minute=0, hour=0)
 def purge_old_jobs():
     models.purge_old_jobs()
+    PortalRun.purge_old_runs()
 
 
 @scheduler.schedule(minute="*/5")

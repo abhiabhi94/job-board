@@ -247,15 +247,17 @@ BATCH_JOB_SIZE = 500
 BATCH_PAYLOAD_SIZE = 200
 
 
-def store_jobs(jobs: JobListing):
+def store_jobs(jobs: JobListing) -> int:
+    new_jobs = 0
     for batch in itertools.batched(jobs, BATCH_JOB_SIZE):
         with get_session(readonly=False) as session:
-            _store_jobs(session=session, job_listings=batch)
+            new_jobs += _store_jobs(session=session, job_listings=batch)
 
     store_payloads(jobs)
+    return new_jobs
 
 
-def _store_jobs(session, job_listings: JobListing) -> None:
+def _store_jobs(session, job_listings: JobListing) -> int:
     values = []
     for listing in job_listings:
         value = {
@@ -288,6 +290,7 @@ def _store_jobs(session, job_listings: JobListing) -> None:
     )
     logger.info(f"Stored {len(job_ids)} new jobs")
     store_tags(session=session, job_listings=job_listings)
+    return len(job_ids)
 
 
 def store_tags(*, session, job_listings: list[JobListing]):

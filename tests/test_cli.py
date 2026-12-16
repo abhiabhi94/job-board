@@ -82,7 +82,9 @@ def test_run_command_with_include_portal_option(cli_runner, mock_portals, db_ses
     assert portal.last_run_at is None
 
     mock_portals(portals=[portal_name])
-    with mock.patch("job_board.portals.models.store_jobs") as mock_store_jobs:
+    with mock.patch(
+        "job_board.portals.models.store_jobs", return_value=0
+    ) as mock_store_jobs:
         result = cli_runner.invoke(main, ["fetch", "--include-portals", portal_name])
 
     assert result.exit_code == 0
@@ -99,7 +101,9 @@ def test_run_command_with_last_run_at(cli_runner, mock_portals, db_session):
     db_session.add(portal)
 
     mock_portals(portals=["weworkremotely"])
-    with mock.patch("job_board.portals.models.store_jobs") as mock_store_jobs:
+    with mock.patch(
+        "job_board.portals.models.store_jobs", return_value=0
+    ) as mock_store_jobs:
         result = cli_runner.invoke(
             main, ["fetch", "--include-portals", "weworkremotely"]
         )
@@ -110,7 +114,9 @@ def test_run_command_with_last_run_at(cli_runner, mock_portals, db_session):
 def test_run_command_with_exclude_portals_option(cli_runner, db_session, mock_portals):
     portals = list(set(PORTALS.keys()) - set(["weworkremotely", "remotive"]))
     mock_portals(portals=portals)
-    with mock.patch("job_board.portals.models.store_jobs") as mock_store_jobs:
+    with mock.patch(
+        "job_board.portals.models.store_jobs", return_value=0
+    ) as mock_store_jobs:
         result = cli_runner.invoke(
             main,
             [
@@ -146,7 +152,9 @@ def test_fetch_jobs_function_all_portals(db_session, mock_portals):
     with (
         mock.patch("job_board.cli.init_db") as mock_init_db,
         mock.patch("job_board.cli.click.echo") as mock_echo,
-        mock.patch("job_board.portals.models.store_jobs") as mock_store_jobs,
+        mock.patch(
+            "job_board.portals.models.store_jobs", return_value=0
+        ) as mock_store_jobs,
     ):
         fetch_jobs()
 
@@ -162,7 +170,9 @@ def test_fetch_jobs_function_specific_portal(db_session, mock_portals):
     with (
         mock.patch("job_board.cli.init_db") as mock_init_db,
         mock.patch("job_board.cli.click.echo"),
-        mock.patch("job_board.portals.models.store_jobs") as mock_store_jobs,
+        mock.patch(
+            "job_board.portals.models.store_jobs", return_value=0
+        ) as mock_store_jobs,
     ):
         fetch_jobs(include_portals=["weworkremotely"])
 

@@ -58,8 +58,7 @@ def test_portal_fetch_with_invalid_portal_name():
 
 
 def test_store_jobs(db_session):
-    # No job_listings, nothing happens
-    assert store_jobs([]) is None
+    assert store_jobs([]) == 0
 
     job_listings = [
         JobListing(
@@ -93,7 +92,9 @@ def test_store_jobs(db_session):
         ),
     ]
 
-    store_jobs(job_listings)
+    assert store_jobs(job_listings) == 3
+    # already stored jobs aren't counted as new
+    assert store_jobs(job_listings[:1]) == 0
 
     jobs = db_session.execute(sa.select(Job)).scalars().all()
 
