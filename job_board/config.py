@@ -1,8 +1,10 @@
+import logging
 import os
 from pathlib import Path
 
 import sentry_sdk
 from dotenv import load_dotenv
+from sentry_sdk.integrations.logging import LoggingIntegration
 
 BASE_DIR = Path(__file__).parent.parent
 
@@ -73,4 +75,9 @@ if ENV != "dev":
         dsn=SENTRY_DSN,
         environment=ENV,
         traces_sample_rate=float(SENTRY_TRACES_SAMPLE_RATE),
+        # sentry-sdk 3.x no longer enables this by default. Without it, errors
+        # that are only logged (e.g. APScheduler job failures) never reach Sentry.
+        integrations=[
+            LoggingIntegration(level=logging.INFO, event_level=logging.ERROR),
+        ],
     )
