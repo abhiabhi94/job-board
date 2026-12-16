@@ -6,7 +6,7 @@
     "@vitest/coverage-istanbul": "^4.1.8",
     "@vitest/coverage-v8": "^4.1.8",
     "happy-dom": "^21.0.4",
-    "vitest": "^4.1.8"
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "test": "vitest",
