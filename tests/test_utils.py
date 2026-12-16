@@ -18,6 +18,7 @@ from job_board.utils import EXCHANGE_RATE_API_URL
 from job_board.utils import EXCHANGE_RATE_FALLBACK_API_URL
 from job_board.utils import get_exchange_rate
 from job_board.utils import get_openai_schema
+from job_board.utils import http_client
 from job_board.utils import log_to_sentry
 from job_board.utils import retry_on_http_errors
 
@@ -40,6 +41,35 @@ def test_retrying_with_errors(respx_mock):
             foo()
 
     mocked_sleep.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("headers", "expected_wait"),
+    [
+        ({"Retry-After": "7"}, 7),
+        ({"Retry-After": "3600"}, config.MAX_RETRY_AFTER_SECONDS),
+        ({"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"}, 1),
+        ({}, 1),
+    ],
+)
+def test_retrying_waits_for_retry_after(respx_mock, headers, expected_wait):
+    url = "https://example.com"
+
+    @retry_on_http_errors(max_attempts=2)
+    def foo():
+        with http_client() as client:
+            return client.get(url)
+
+    respx_mock.get(url).mock(
+        side_effect=[
+            httpx.Response(status_code=429, headers=headers),
+            httpx.Response(status_code=200),
+        ]
+    )
+    with mock.patch("tenacity.nap.time.sleep") as mocked_sleep:
+        foo()
+
+    mocked_sleep.assert_called_once_with(expected_wait)
 
 
 today = datetime.today()
