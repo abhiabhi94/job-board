@@ -7,6 +7,10 @@
     warp_dir: /etc/warp
     warp_user: warp
     warp_socks_address: 127.0.0.1:40000
+    do_secret_name: job-board
+    do_secret_region: blr1
+    # set by the deploy workflow from the DO_SECRETS_READ_TOKEN GitHub secret.
+    do_secrets_token: "{{ lookup('env', 'DO_SECRETS_TOKEN') }}"
   handlers:
     - name: restart warp-proxy
       systemd:
@@ -28,6 +32,45 @@
     - name: reload systemd
       systemd:
         daemon_reload: yes
+  pre_tasks:
+    - name: Check the Secrets Manager token is set
+      assert:
+        that: do_secrets_token | length > 0
+        fail_msg: Set DO_SECRETS_TOKEN (a DigitalOcean token with secret read scope).
+      delegate_to: localhost
+      become: false
+      run_once: true
+    # The app reads its secrets from DigitalOcean Secrets Manager itself; the
+    # playbook only needs the database credentials to create the Postgres
+    # user and database.
+    - name: Fetch app secrets from DigitalOcean Secrets Manager
+      uri:
+        url: "https://api.digitalocean.com/v2/security/secrets/{{ do_secret_name }}?region={{ do_secret_region }}"
+        headers:
+          Authorization: "Bearer {{ do_secrets_token }}"
+        return_content: true
+      register: do_secret
+      # the response holds secret values, so it is hidden and checked below.
+      failed_when: false
+      delegate_to: localhost
+      become: false
+      run_once: true
+      no_log: true
+    - name: Check the secret was fetched
+      assert:
+        that:
+          - do_secret.status == 200
+          - "'DATABASE_URL' in (do_secret.content | from_json)['values']"
+        fail_msg: >-
+          Fetching secret {{ do_secret_name }} ({{ do_secret_region }}) failed with HTTP {{ do_secret.status }}, or it has no DATABASE_URL. Check the token and region.
+        quiet: true
+      delegate_to: localhost
+      become: false
+      run_once: true
+    - name: Set database URL
+      set_fact:
+        database_url: "{{ (do_secret.content | from_json)['values']['DATABASE_URL'] }}"
+      no_log: true
   tasks:
     # infra/ssh_keys is the full list of keys that can log in as root.
     # exclusive: any key not in that folder is removed, so deleting a
@@ -248,28 +291,6 @@
       notify:
         - restart jobboard
         - restart jobboard-scheduler
-    # Migrations assume tables exist, so a fresh DB is built from the models
-    # and stamped at head instead.
-    - name: Check database migration state
-      command: "{{ app_dir }}/venv/bin/alembic current"
-      args:
-        chdir: "{{ app_dir }}"
-      become_user: "{{ app_user }}"
-      register: alembic_current
-      changed_when: false
-    - name: Bootstrap fresh database
-      shell: >
-        {{ app_dir }}/venv/bin/python -c "from job_board.init_db import init_db; init_db()" && {{ app_dir }}/venv/bin/alembic stamp head
-
-      args:
-        chdir: "{{ app_dir }}"
-      become_user: "{{ app_user }}"
-      when: alembic_current.stdout | trim == ""
-    - name: Run database migrations
-      command: "{{ app_dir }}/venv/bin/alembic upgrade head"
-      args:
-        chdir: "{{ app_dir }}"
-      become_user: "{{ app_user }}"
     - name: Create secrets directory
       file:
         path: "/etc/secrets/{{ service_name }}"
@@ -283,6 +304,61 @@
       notify:
         - restart jobboard
         - restart jobboard-scheduler
+    # The Secrets Manager token is stored encrypted with systemd's host key and
+    # only decrypted into the services' private credentials directory
+    # (LoadCredentialEncrypted= in the units). Re-encrypting changes the file
+    # every time, so it is only rewritten when the token differs.
+    - name: Create encrypted credentials directory
+      file:
+        path: /etc/credstore.encrypted
+        state: directory
+        mode: '0700'
+    - name: Store Secrets Manager token as an encrypted credential
+      shell: |
+        set -o pipefail
+        cred=/etc/credstore.encrypted/do_secrets_token
+        if [ -f "$cred" ] && systemd-creds decrypt --name=do_secrets_token "$cred" - | cmp -s - <(printf %s "$TOKEN"); then
+          echo unchanged
+        else
+          printf %s "$TOKEN" | systemd-creds encrypt --with-key=host --name=do_secrets_token - "$cred"
+          echo changed
+        fi
+      args:
+        executable: /bin/bash
+      environment:
+        TOKEN: "{{ do_secrets_token }}"
+      register: do_token_credential
+      changed_when: do_token_credential.stdout | trim == 'changed'
+      no_log: true
+      notify:
+        - restart jobboard
+        - restart jobboard-scheduler
+    - name: Install job-board-run wrapper
+      template:
+        src: job-board-run.j2
+        dest: /usr/local/bin/job-board-run
+        mode: '0755'
+    - name: Install job-board CLI wrapper for manual runs
+      copy:
+        dest: /usr/local/bin/job-board
+        mode: '0755'
+        content: |
+          #!/bin/bash
+          exec /usr/local/bin/job-board-run job-board "$@"
+    # Migrations run like the services (job-board-run), so config loads the
+    # secrets itself. They assume tables exist, so a fresh DB is built from the
+    # models and stamped at head instead.
+    - name: Check database migration state
+      command: /usr/local/bin/job-board-run alembic current
+      register: alembic_current
+      changed_when: false
+    - name: Bootstrap fresh database
+      shell: >
+        /usr/local/bin/job-board-run python -c "from job_board.init_db import init_db; init_db()" && /usr/local/bin/job-board-run alembic stamp head
+
+      when: alembic_current.stdout | trim == ""
+    - name: Run database migrations
+      command: /usr/local/bin/job-board-run alembic upgrade head
     - name: Deploy systemd service
       template:
         src: jobboard.service.j2

@@ -8,6 +8,7 @@ Group={{ app_user }}
 WorkingDirectory={{ app_dir }}
 Environment="PATH={{ app_dir }}/venv/bin"
 EnvironmentFile=/etc/secrets/{{ service_name }}/.env
+LoadCredentialEncrypted=do_secrets_token:/etc/credstore.encrypted/do_secrets_token
 ExecStart={{ app_dir }}/venv/bin/job-board scheduler start
 ExecStop={{ app_dir }}/venv/bin/job-board scheduler stop
 Restart=always

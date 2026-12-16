@@ -6,6 +6,8 @@ import sentry_sdk
 from dotenv import load_dotenv
 from sentry_sdk.integrations.logging import LoggingIntegration
 
+from job_board.secret_manager import fetch_secrets
+
 BASE_DIR = Path(__file__).parent.parent
 
 
@@ -17,7 +19,49 @@ if ENV == "test":
 
 load_dotenv(env_path, override=True)
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+# In production, secrets live in DigitalOcean Secrets Manager. systemd decrypts
+# the read-only API token into $CREDENTIALS_DIRECTORY (LoadCredentialEncrypted=
+# in the service units), and the secrets are fetched once, when this module is
+# imported, and kept in this process's memory. Without that credential (local
+# development, tests, migrations run by the playbook) secrets come from the env.
+DO_SECRET_NAME = os.getenv("DO_SECRET_NAME", "job-board")
+DO_SECRET_REGION = os.getenv("DO_SECRET_REGION", "blr1")
+DO_SECRETS_TOKEN_CREDENTIAL = "do_secrets_token"
+REQUIRED_SECRETS = ("DATABASE_URL",)
+
+
+def load_secrets() -> dict[str, str] | None:
+    credentials_dir = os.getenv("CREDENTIALS_DIRECTORY")
+    if not credentials_dir:
+        return None
+    token_file = Path(credentials_dir) / DO_SECRETS_TOKEN_CREDENTIAL
+    if not token_file.exists():
+        # a systemd unit with credentials but without the token is misconfigured;
+        # running on env vars there would start the app without its secrets.
+        raise RuntimeError(f"Credential {DO_SECRETS_TOKEN_CREDENTIAL!r} is missing")
+
+    secrets = fetch_secrets(
+        token=token_file.read_text().strip(),
+        name=DO_SECRET_NAME,
+        region=DO_SECRET_REGION,
+    )
+    if missing := [key for key in REQUIRED_SECRETS if not secrets.get(key)]:
+        raise RuntimeError(f"Secret {DO_SECRET_NAME!r} is missing {missing}")
+    return secrets
+
+
+_secrets = load_secrets()
+
+
+def get_secret(key: str) -> str | None:
+    # no env fallback once Secrets Manager is in use, so a key missing there
+    # can't be silently filled from a stale environment.
+    if _secrets is not None:
+        return _secrets.get(key)
+    return os.getenv(key)
+
+
+DATABASE_URL = get_secret("DATABASE_URL")
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 # default path is just provided so that the code works in local development
 # in production, it should be provided as an environment variable
@@ -45,16 +89,16 @@ BROWSER_USER_AGENT = os.getenv(
 )
 # LLM used to extract tags from job descriptions: "openai" or "anthropic".
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+ANTHROPIC_API_KEY = get_secret("ANTHROPIC_API_KEY")
 # cheapest current Claude model; enough for tag extraction.
 ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5")
 ANTHROPIC_MAX_RETRIES = int(os.getenv("ANTHROPIC_MAX_RETRIES", 5))
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_API_KEY = get_secret("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 OPENAI_READ_TIMEOUT = int(os.getenv("OPENAI_READ_TIMEOUT", 100))  # seconds
 
-WORK_AT_A_STARTUP_COOKIE = os.getenv("WORK_AT_A_STARTUP_COOKIE")
-WORK_AT_A_STARTUP_CSRF_TOKEN = os.getenv("WORK_AT_A_STARTUP_CSRF_TOKEN")
+WORK_AT_A_STARTUP_COOKIE = get_secret("WORK_AT_A_STARTUP_COOKIE")
+WORK_AT_A_STARTUP_CSRF_TOKEN = get_secret("WORK_AT_A_STARTUP_CSRF_TOKEN")
 # keep the concurrency low, to avoid getting blocked by wellfound.
 WELLFOUND_REQUESTS_BATCH_SIZE = int(os.getenv("WELLFOUND_REQUESTS_BATCH_SIZE", 5))
 # Wellfound's Cloudflare blocks datacenter IPs, so production routes it through
@@ -66,10 +110,10 @@ LINKEDIN_KEYWORDS = os.getenv("LINKEDIN_KEYWORDS", "software engineer")
 LINKEDIN_LOCATION = os.getenv("LINKEDIN_LOCATION", "Worldwide")
 # every page has 10 jobs, linkedin starts rate limiting after around 10 pages.
 LINKEDIN_MAX_PAGES = int(os.getenv("LINKEDIN_MAX_PAGES", 10))
-HIMALAYAS_API_KEY = os.getenv("HIMALAYAS_API_KEY")
+HIMALAYAS_API_KEY = get_secret("HIMALAYAS_API_KEY")
 
 # Sentry configuration
-SENTRY_DSN = os.getenv("SENTRY_DSN")
+SENTRY_DSN = get_secret("SENTRY_DSN")
 SENTRY_TRACES_SAMPLE_RATE = os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.1")
 
 if ENV != "dev":

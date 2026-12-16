@@ -60,6 +60,10 @@ jobs:
         known_hosts: ${{ secrets.KNOWN_HOSTS }}
 
     - name: Deploy with Ansible
+      env:
+        # read-only Secrets Manager token, stored on the droplet as an
+        # encrypted systemd credential by the playbook.
+        DO_SECRETS_TOKEN: ${{ secrets.DO_SECRETS_READ_TOKEN }}
       run: |
         pip install ansible
         cd infra
