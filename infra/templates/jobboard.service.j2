@@ -8,6 +8,7 @@ Group={{ app_user }}
 WorkingDirectory={{ app_dir }}
 Environment="PATH={{ app_dir }}/venv/bin"
 EnvironmentFile=/etc/secrets/{{ service_name }}/.env
+LoadCredentialEncrypted=do_secrets_token:/etc/credstore.encrypted/do_secrets_token
 ExecStart={{ app_dir }}/venv/bin/gunicorn -b {{ gunicorn_bind }} job_board.views:app
 ExecReload=/bin/kill -s HUP $MAINPID
 Restart=always

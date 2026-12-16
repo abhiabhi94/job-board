@@ -38,6 +38,7 @@ infra/
    - `SSH_PRIVATE_KEY` - Private key for server access
    - `SERVER_HOST` - Your server's IP/hostname
    - `ANSIBLE_VAULT_PASSWORD` - Password for encrypting secrets
+   - `DO_SECRETS_READ_TOKEN` - DigitalOcean token with only the `secret:read` scope, for the droplet (`DIGITALOCEAN_TOKEN` is Terraform's write token)
 
 3. **Configure your server** in `hosts.yml`:
    ```yaml
@@ -81,11 +82,32 @@ The deployment automatically manages the job scheduler:
 
 ## Secret Management
 
-Secrets are managed using Ansible Vault:
+App secrets live in **DigitalOcean Secrets Manager**, in one secret named
+`job-board` (region `blr1`). Its keys are the names the app reads:
+`DATABASE_URL`, `SENTRY_DSN`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
+`HIMALAYAS_API_KEY`, `WORK_AT_A_STARTUP_COOKIE`, `WORK_AT_A_STARTUP_CSRF_TOKEN`.
+No secret is written to `.env`.
 
-- **Local development**: Edit `.secrets.yml` (never commit!)
-- **Automatic encryption**: Pre-commit hook encrypts secrets → `vault.yml`
-- **Production**: Secrets loaded from encrypted `vault.yml`
+- **Token**: a DigitalOcean token with only the `secret:read` scope, in the
+  `DO_SECRETS_READ_TOKEN` GitHub secret (environment `deployment`). The deploy
+  workflow passes it to the playbook through the environment (set
+  `DO_SECRETS_TOKEN` yourself to run the playbook locally), which stores it as an
+  encrypted systemd credential, `/etc/credstore.encrypted/do_secrets_token`
+  (encrypted with the host key in `/var/lib/systemd/credential.secret`).
+- **At runtime**: both services load it with `LoadCredentialEncrypted=`; systemd
+  decrypts it into the service's private `$CREDENTIALS_DIRECTORY`.
+  `job_board/config.py` fetches the secret once per process and keeps it in
+  memory. After changing a secret in DigitalOcean, restart the services:
+  `systemctl restart jobboard jobboard-scheduler`.
+- **At deploy time**: the playbook fetches the secret only to create the
+  Postgres user and database. Migrations run through `job-board-run`, so the
+  app's config loads the secrets like the services do.
+- **Running commands by hand** on the droplet (as root): `job-board ...`
+  (e.g. `job-board fetch -I remotive`) or `job-board-run <venv command>`
+  (e.g. `job-board-run alembic current`). They run through `systemd-run` with
+  the services' user, `.env` and credential.
+- **Local development and tests**: there is no credential, so secrets are read
+  from `.env` / `.test.env`.
 
 ## Key Features
 

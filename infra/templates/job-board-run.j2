@@ -1,0 +1,12 @@
+#!/bin/bash
+# Runs a command from the app's virtualenv the way the services run: as the
+# app user, with its .env and the Secrets Manager token credential, so config
+# loads the secrets itself. e.g. `job-board-run alembic upgrade head`.
+cmd=$1
+shift
+exec systemd-run --quiet --pipe --wait --collect \
+  --uid={{ app_user }} --gid={{ app_user }} \
+  --working-directory={{ app_dir }} \
+  -p EnvironmentFile=/etc/secrets/{{ service_name }}/.env \
+  -p LoadCredentialEncrypted=do_secrets_token:/etc/credstore.encrypted/do_secrets_token \
+  "{{ app_dir }}/venv/bin/$cmd" "$@"

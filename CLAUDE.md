@@ -190,6 +190,7 @@ Query logic separated into `job_board/query.py` for reusability.
 ### Configuration
 
 All config in `job_board/config.py`, loaded from `.env` (or `.test.env` when `ENV=test`).
+Secrets are read with `get_secret()`: in production, systemd passes a read-only DigitalOcean token as an encrypted credential (`$CREDENTIALS_DIRECTORY/do_secrets_token`), and secrets come from DigitalOcean Secrets Manager (`job_board/secret_manager.py`), fetched once per process at import. Without that credential (local, tests) they come from the environment.
 
 **Critical environment variables**:
 - `DATABASE_URL`: PostgreSQL connection string
