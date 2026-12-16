@@ -287,6 +287,10 @@ pre-commit run ruff-format --all-files
 git commit --no-verify
 ```
 
+## Git Workflow
+
+- **One commit per PR.** Squash follow-up fixes (review changes, lint fixes, rebases) into that commit instead of stacking new ones. Separate commits are fine only for small, independent changes that make sense on their own.
+
 ## Writing Tests
 
 ### Best Practices
