@@ -181,9 +181,10 @@ The scheduler must import `job_board.schedules` to register jobs globally.
 
 ### Flask Application
 
-Single-file Flask app (`job_board/views.py`) with two routes:
+Single-file Flask app (`job_board/views.py`) with these routes:
 - `/`: HTML job board with pagination and filtering
 - `/.json`: JSON API with same filters
+- `/status`, `/status.json`: public health page (`job_board/status.py`). Every portal fetch records a `PortalRun` (status, new jobs, error, Sentry event id); the page shows only the exception type and links to Sentry
 
 Query logic separated into `job_board/query.py` for reusability.
 

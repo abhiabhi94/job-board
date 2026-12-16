@@ -1,13 +1,25 @@
 from datetime import timedelta
 from datetime import timezone
+from enum import StrEnum
 
 import sqlalchemy as sa
 
+from job_board import config
 from job_board.connection import get_session
 from job_board.models import BaseModel
 from job_board.models import store_jobs
 from job_board.portals.base import PORTALS
+from job_board.utils import log_to_sentry
 from job_board.utils import utcnow_naive
+
+# Long enough for any exception message; keeps a huge response body out of the DB.
+MAX_ERROR_LENGTH = 2000
+
+
+class RunStatus(StrEnum):
+    RUNNING = "running"
+    SUCCESS = "success"
+    FAILED = "failed"
 
 
 class Portal(BaseModel):
@@ -56,12 +68,23 @@ class Portal(BaseModel):
             # just to have a buffer
             last_run_at -= timedelta(minutes=5)
 
+        run_id = PortalRun.start(name)
         portal_class = PORTALS[name]
         portal_obj = portal_class(last_run_at=last_run_at)
-        jobs = portal_obj.fetch_jobs()
+        try:
+            jobs = portal_obj.fetch_jobs()
+            new_jobs = store_jobs(jobs)
+        except Exception as exc:
+            event_id = log_to_sentry(exc, "fetch_jobs", tags={"portal": name})
+            PortalRun.finish(
+                run_id,
+                status=RunStatus.FAILED,
+                error=f"{type(exc).__name__}: {exc}"[:MAX_ERROR_LENGTH],
+                sentry_event_id=event_id,
+            )
+            raise
 
-        store_jobs(jobs)
-
+        PortalRun.finish(run_id, status=RunStatus.SUCCESS, new_jobs=new_jobs)
         with get_session(readonly=False) as session:
             portal = session.get(Portal, portal_id)
             portal.last_run_at = utcnow_naive()
@@ -69,3 +92,47 @@ class Portal(BaseModel):
         # we should probably start a background job to fetch tags
         # here, but using something like celery would be too much.
         # For now, the scheduler will handle it after some time.
+
+
+class PortalRun(BaseModel):
+    """One fetch of a portal; created_at is when it started."""
+
+    __tablename__ = "portal_run"
+
+    portal_name = sa.Column(sa.String, nullable=False)
+    status = sa.Column(sa.String, nullable=False)
+    finished_at = sa.Column(sa.DateTime)
+    new_jobs = sa.Column(sa.Integer)
+    error = sa.Column(sa.Text)
+    sentry_event_id = sa.Column(sa.String)
+
+    __table_args__ = (
+        sa.Index("ix_portal_run_portal_name_created_at", portal_name, "created_at"),
+        sa.CheckConstraint(
+            sa.column("status").in_([status.value for status in RunStatus]),
+            name="check_portal_run_status",
+        ),
+    )
+
+    @classmethod
+    def start(cls, portal_name: str) -> int:
+        with get_session(readonly=False) as session:
+            run = cls(portal_name=portal_name, status=RunStatus.RUNNING)
+            session.add(run)
+            session.flush()
+            return run.id
+
+    @classmethod
+    def finish(cls, run_id: int, *, status: RunStatus, **values) -> None:
+        with get_session(readonly=False) as session:
+            run = session.get(cls, run_id)
+            run.status = status
+            run.finished_at = utcnow_naive()
+            for key, value in values.items():
+                setattr(run, key, value)
+
+    @classmethod
+    def purge_old_runs(cls) -> None:
+        cutoff = utcnow_naive() - timedelta(days=config.JOB_AGE_LIMIT_DAYS)
+        with get_session(readonly=False) as session:
+            session.execute(sa.delete(cls).where(cls.created_at < cutoff))

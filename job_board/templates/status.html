@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+
+{% block title %}Status · Tech Job Board{% endblock %}
+
+{% block header_nav %}
+<a href="{{ url_for('get_jobs') }}" class="text-sm font-medium text-primary hover:underline">&larr; Jobs</a>
+{% endblock %}
+
+{% block content %}
+{% set health_styles = {
+    "ok": ("Healthy", "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"),
+    "failing": ("Failing", "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"),
+    "stale": ("Stale", "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"),
+    "never_run": ("Never run", "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300"),
+} %}
+
+<section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8" aria-label="Summary">
+    {% for label, value in [
+        ("Active jobs", status.total_jobs),
+        ("New in last 24h", status.new_jobs_24h),
+        ("Healthy portals", status.healthy_portals ~ " / " ~ status.portals|length),
+    ] %}
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+        <p class="text-sm text-gray-500 dark:text-gray-400">{{ label }}</p>
+        <p class="text-3xl font-semibold text-gray-900 dark:text-gray-100 mt-1">{{ value }}</p>
+    </div>
+    {% endfor %}
+</section>
+
+<section class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 mb-8 overflow-x-auto">
+    <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 px-5 pt-5">Portals</h2>
+    <table class="w-full text-sm mt-3">
+        <thead class="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+            <tr>
+                <th class="px-5 py-2 font-medium">Portal</th>
+                <th class="px-5 py-2 font-medium">Health</th>
+                <th class="px-5 py-2 font-medium">Last run</th>
+                <th class="px-5 py-2 font-medium">Last success</th>
+                <th class="px-5 py-2 font-medium text-right">New jobs</th>
+                <th class="px-5 py-2 font-medium text-right">Active jobs</th>
+                <th class="px-5 py-2 font-medium">Error</th>
+            </tr>
+        </thead>
+        <tbody class="text-gray-800 dark:text-gray-200">
+            {% for portal in status.portals %}
+            {% set label, classes = health_styles[portal.health] %}
+            <tr class="border-b last:border-0 border-gray-100 dark:border-gray-700">
+                <td class="px-5 py-3 font-medium">{{ portal.display_name }}</td>
+                <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium {{ classes }}">{{ label }}</span></td>
+                <td class="px-5 py-3">{{ portal.last_run_at|naturaltime if portal.last_run_at else "—" }}</td>
+                <td class="px-5 py-3">{{ portal.last_success_at|naturaltime if portal.last_success_at else "—" }}</td>
+                <td class="px-5 py-3 text-right">{{ portal.new_jobs if portal.new_jobs is not none else "—" }}</td>
+                <td class="px-5 py-3 text-right">{{ portal.active_jobs }}</td>
+                <td class="px-5 py-3">
+                    {% if portal.error_type %}
+                    <code class="text-xs">{{ portal.error_type }}</code>
+                    {% if portal.sentry_url %}
+                    <a href="{{ portal.sentry_url }}" class="ml-2 text-primary hover:underline" target="_blank" rel="noopener">Sentry</a>
+                    {% endif %}
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+    <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">New jobs per day</h2>
+    <div class="flex items-end gap-2 h-40" role="img" aria-label="New jobs per day for the last {{ status.daily_new_jobs|length }} days">
+        {% for day in status.daily_new_jobs %}
+        <div class="flex-1 flex flex-col items-center justify-end h-full" title="{{ day.date }}: {{ day.count }} jobs">
+            <span class="text-xs text-gray-500 dark:text-gray-400 mb-1">{{ day.count }}</span>
+            <div class="w-full flex-1 flex items-end">
+                <div class="w-full bg-primary rounded-t" style="height: {{ (day.count / max_daily * 100) if max_daily else 0 }}%"></div>
+            </div>
+            <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">{{ day.date.strftime("%d %b") }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

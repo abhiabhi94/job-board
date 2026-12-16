@@ -9,6 +9,7 @@ import pycountry
 from flask import abort
 from flask import Flask
 from flask import jsonify
+from flask import make_response
 from flask import render_template
 from flask import request
 from flask import url_for
@@ -17,6 +18,7 @@ from job_board import config
 from job_board.models import Job
 from job_board.query import count_jobs
 from job_board.query import filter_jobs
+from job_board.status import get_status
 from job_board.utils import utcnow_naive
 
 app = Flask(__name__)
@@ -25,6 +27,7 @@ app.jinja_env.filters["naturaltime"] = humanize.naturaltime
 
 API_PER_PAGE = 50
 VIEWS_PER_PAGE = 12
+STATUS_CACHE_SECONDS = 60
 AVAILABLE_TAGS = [
     "developer",
     "backend",
@@ -50,6 +53,25 @@ class SortOption(StrEnum):
 @app.route("/early-access")
 def early_access():
     return render_template("early_access.html", ENV=config.ENV)
+
+
+@app.route("/status.json")
+@app.route("/status")
+def status():
+    data = get_status()
+    if request.url_rule.rule == "/status.json":
+        response = jsonify(data)
+    else:
+        max_daily = max(day["count"] for day in data["daily_new_jobs"])
+        response = make_response(
+            render_template(
+                "status.html", status=data, max_daily=max_daily, ENV=config.ENV
+            )
+        )
+    # The page is public, so let browsers and proxies reuse it for a minute.
+    response.cache_control.public = True
+    response.cache_control.max_age = STATUS_CACHE_SECONDS
+    return response
 
 
 @app.route("/.json")

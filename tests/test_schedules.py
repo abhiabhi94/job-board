@@ -6,6 +6,7 @@ from job_board import models
 from job_board.cli import fetch_jobs
 from job_board.models import Job
 from job_board.portals import PORTALS
+from job_board.portals.models import PortalRun
 from job_board.scheduler import scheduler
 
 
@@ -43,10 +44,14 @@ def test_non_wellfound_job_function(mock_fetch):
 
 
 def test_purge_old_jobs():
-    with mock.patch.object(models, "purge_old_jobs") as mock_purge:
+    with (
+        mock.patch.object(models, "purge_old_jobs") as mock_purge,
+        mock.patch.object(PortalRun, "purge_old_runs") as mock_purge_runs,
+    ):
         scheduler.run_job("purge_old_jobs")
 
     mock_purge.assert_called_once()
+    mock_purge_runs.assert_called_once()
 
 
 def test_fill_missing_tags():
