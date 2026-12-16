@@ -1,0 +1,558 @@
++0000 16/12/2026 06:11:36 PM - job-board - INFO - logging to file: /home/user/job-board/logs/app.log
++0000 16/12/2026 06:11:39 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Scheduled job 'fetch_himalayas_jobs' with cron '{'minute': 0, 'hour': '1,13'}'
++0000 16/12/2026 06:11:39 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Scheduled job 'fetch_linkedin_jobs' with cron '{'minute': 0, 'hour': '1,13'}'
++0000 16/12/2026 06:11:39 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Scheduled job 'fetch_python_jobs' with cron '{'minute': 0, 'hour': '1,13'}'
++0000 16/12/2026 06:11:39 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Scheduled job 'fetch_remotive_jobs' with cron '{'minute': 0, 'hour': '1,13'}'
++0000 16/12/2026 06:11:39 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Scheduled job 'fetch_weworkremotely_jobs' with cron '{'minute': 0, 'hour': '1,13'}'
++0000 16/12/2026 06:11:39 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Scheduled job 'fetch_workatastartup_jobs' with cron '{'minute': 0, 'hour': '1,13'}'
++0000 16/12/2026 06:11:39 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Scheduled job 'fetch_wellfound_jobs' with cron '{'minute': 0, 'hour': 12}'
++0000 16/12/2026 06:11:39 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Scheduled job 'purge_old_jobs' with cron '{'minute': 0, 'hour': 0}'
++0000 16/12/2026 06:11:39 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Scheduled job 'fill_missing_tags' with cron '{'minute': '*/5'}'
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Creating Tables
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Setting up location validation
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Location validation setup complete. 5296 valid codes available.
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://himalayas.app/jobs/api?limit=20 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:39 PM - job-board - INFO - [Himalayas]: Fetched 20 jobs
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://himalayas.app/jobs/api?limit=20&cursor=cursor-2 "HTTP/1.1 429 Too Many Requests"
++0000 16/12/2026 06:11:39 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '429 Too Many Requests' for url 'https://himalayas.app/jobs/api?limit=20&cursor=cursor-2'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"), attempt: 1
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://himalayas.app/jobs/api?limit=20&cursor=cursor-2 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:39 PM - job-board - INFO - [Himalayas]: Fetched 40 jobs
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-10/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-10/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-09/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - WARNING - No exchange rate found for currency='GBP', link='https://himalayas.app/companies/reedsy/jobs/talent-acquisition-intern-remote-europe-4358300471'
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-09/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - WARNING - No exchange rate found for currency='GBP', link='https://himalayas.app/companies/reedsy/jobs/talent-acquisition-intern-remote-europe-4358300471'
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-09/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://himalayas.app/companies/reedsy/jobs/quality-assurance-engineer-remote-europe-8936717967'
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-09/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://himalayas.app/companies/reedsy/jobs/quality-assurance-engineer-remote-europe-8936717967'
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://himalayas.app/jobs/api?limit=20 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - INFO - [Himalayas]: Fetched 20 jobs
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-09/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - WARNING - No exchange rate found for currency='GBP', link='https://himalayas.app/companies/reedsy/jobs/talent-acquisition-intern-remote-europe-4358300471'
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-09/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - WARNING - No exchange rate found for currency='GBP', link='https://himalayas.app/companies/reedsy/jobs/talent-acquisition-intern-remote-europe-4358300471'
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-09/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://himalayas.app/companies/reedsy/jobs/quality-assurance-engineer-remote-europe-8936717967'
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-09/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://himalayas.app/companies/reedsy/jobs/quality-assurance-engineer-remote-europe-8936717967'
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://himalayas.app/jobs/api?limit=20 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - INFO - [Himalayas]: Fetched 20 jobs
++0000 16/12/2026 06:11:40 PM - job-board - INFO - [Himalayas]: No more jobs to fetch. cutoff_date=datetime.datetime(2026, 12, 17, 18, 11, 40, 734222, tzinfo=datetime.timezone.utc), jobs_fetched=20
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-10/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-06-10/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=0 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=10 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=20 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - INFO - [LinkedIn]: Fetched 2 pages
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4489642255 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4489642256 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - country_converter.country_converter - WARNING - country_converter: 'emea' not found in regex
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4489642257 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - INFO - Stored 3 new jobs
++0000 16/12/2026 06:11:40 PM - job-board - INFO - No tags to store
++0000 16/12/2026 06:11:40 PM - job-board - INFO - Stored 3 new payloads
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=0 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=10 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=20 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:40 PM - job-board - INFO - [LinkedIn]: Fetched 2 pages
++0000 16/12/2026 06:11:40 PM - job-board - INFO - https://www.linkedin.com/jobs/view/4489642255 already exists, skipping.
++0000 16/12/2026 06:11:40 PM - job-board - INFO - https://www.linkedin.com/jobs/view/4489642256 already exists, skipping.
++0000 16/12/2026 06:11:40 PM - job-board - INFO - https://www.linkedin.com/jobs/view/4489642257 already exists, skipping.
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=0 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=10 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - job-board - INFO - [LinkedIn]: Fetched 2 pages
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=0 "HTTP/1.1 429 Too Many Requests"
++0000 16/12/2026 06:11:41 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '429 Too Many Requests' for url 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=0'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"), attempt: 1
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=0 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=software+engineer&location=Worldwide&f_WT=2&f_TPR=r86400&sortBy=DD&start=10 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - job-board - INFO - [LinkedIn]: Fetched 1 pages
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4489642255 "HTTP/1.1 404 Not Found"
++0000 16/12/2026 06:11:41 PM - job-board - INFO - [LinkedIn]: Job https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4489642255 is no longer available.
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4489642255 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'zz' not found in ISO2
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: '' not found in regex
++0000 16/12/2026 06:11:41 PM - job-board - ERROR - link='https://example.com' has unsupported salary format: negotiable
+Traceback (most recent call last):
+  File "/home/user/job-board/job_board/portals/parser.py", line 261, in parse_salary
+    salary = self.extract_salary(salary_str.strip())
+  File "/home/user/job-board/job_board/portals/parser.py", line 350, in extract_salary
+    raise InvalidSalary(f"{link=} has unsupported salary format: {salary_info}")
+job_board.portals.parser.InvalidSalary: link='https://example.com' has unsupported salary format: negotiable
+Stack (most recent call last):
+  File "/home/user/job-board/.venv/bin/coverage", line 10, in <module>
+    sys.exit(main())
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/coverage/cmdline.py", line 1175, in main
+    status = CoverageScript().command_line(argv)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/coverage/cmdline.py", line 873, in command_line
+    return self.do_run(options, args)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/coverage/cmdline.py", line 1054, in do_run
+    runner.run()
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/coverage/execfile.py", line 218, in run
+    exec(code, main_mod.__dict__)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pytest/__main__.py", line 9, in <module>
+    raise SystemExit(_console_main())
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/config/__init__.py", line 286, in _console_main
+    code = _main(prog=_get_prog_name(sys.argv))
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/config/__init__.py", line 262, in _main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/main.py", line 380, in pytest_cmdline_main
+    return wrap_session(config, _main)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/main.py", line 333, in wrap_session
+    session.exitstatus = doit(config, session) or 0
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/main.py", line 387, in _main
+    config.hook.pytest_runtestloop(session=session)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/main.py", line 411, in pytest_runtestloop
+    item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 118, in pytest_runtest_protocol
+    runtestprotocol(item, nextitem=nextitem)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 139, in runtestprotocol
+    reports.append(call_and_report(item, "call", log))
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 249, in call_and_report
+    call = CallInfo.from_call(
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 361, in from_call
+    result: TResult | None = func()
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 250, in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/runner.py", line 184, in pytest_runtest_call
+    item.runtest()
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/python.py", line 1798, in runtest
+    self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_caller.py", line 197, in __call__
+    return self._hookexec(
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/pluggy/_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+  File "/home/user/job-board/.venv/lib/python3.13/site-packages/_pytest/python.py", line 187, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+  File "/home/user/job-board/tests/portals/test_parser.py", line 91, in test_parse_salary_info
+    amount_currency = parser.parse_salary(test_case["salary_value"])
+  File "/home/user/job-board/job_board/portals/parser.py", line 263, in parse_salary
+    logger.exception(exc, stack_info=True)
++0000 16/12/2026 06:11:41 PM - job-board - INFO - link='https://example.com/job/1' posted_on=datetime.datetime(2025, 12, 15, 18, 11, 39, 237696, tzinfo=datetime.timezone.utc) is too old, skipping.
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'remote' not found in regex
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/feed/rss/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7831/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'claymont' not found in regex
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'utah' not found in regex
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7830/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'remote' not found in regex
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7829/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'toronto' not found in regex
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7828/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'ontario' not found in regex
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7827/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'remote usa' not found in regex
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7826/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'new york' not found in regex
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'ny' not found in ISO2
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7824/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'berlin' not found in regex
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: '(remote)' not found in regex
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7823/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'nagercoil' not found in regex
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'kanyakumari district' not found in regex
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7821/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:41 PM - country_converter.country_converter - WARNING - country_converter: 'warsaw (fully remote)' not found in regex
++0000 16/12/2026 06:11:41 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7820/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7787/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'remote' not found in regex
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'remote' not found in regex
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7752/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'san jose' not found in regex
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7751/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'latin america' not found in regex
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7750/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7749/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'london' not found in regex
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7748/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7747/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7746/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'bogota' not found in regex
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7745/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'richmond' not found in regex
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'bc' not found in ISO2
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7734/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'west winch' not found in regex
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'norfolk' not found in regex
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'new york' not found in regex
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/8131/ "HTTP/1.1 404 Not Found"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/8131/ "HTTP/1.1 500 Internal Server Error"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://www.python.org/jobs/7831/ "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://remotive.com/api/remote-jobs?category=software-dev&limit=500 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'worldwide' not found in regex
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'americas' not found in regex
++0000 16/12/2026 06:11:42 PM - country_converter.country_converter - WARNING - country_converter: 'europe' not found in regex
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - job-board - INFO - [Wellfound]: Fetched page=1, found total_pages=2
++0000 16/12/2026 06:11:42 PM - job-board - INFO - [Wellfound]: Fetching pages in batch, total pages: 2, batch info: pages 2-2
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=2 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:42 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=2'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 1
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=2 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - job-board - INFO - [Wellfound]: Processed page 2
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/2747178-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3275037-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-19/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-19/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3263452-python-developer-contract "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:42 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3208608-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-02-03/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-02-03/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/2402582-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2022-09-20/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2022-09-20/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3252809-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-25/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-25/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/481105-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3280338-junior-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-26/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-26/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3081273-senior-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-01-02/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-01-02/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3279410-senior-python-developer-j151 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-25/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://wellfound.com/jobs/3279410-senior-python-developer-j151'
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-25/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://wellfound.com/jobs/3279410-senior-python-developer-j151'
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3171320-lead-python-developer-with-net-j106 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-24/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://wellfound.com/jobs/3171320-lead-python-developer-with-net-j106'
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-24/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://wellfound.com/jobs/3171320-lead-python-developer-with-net-j106'
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3168112-senior-full-stack-developer-net-python-with-genai-j108 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-10/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://wellfound.com/jobs/3168112-senior-full-stack-developer-net-python-with-genai-j108'
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-10/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://wellfound.com/jobs/3168112-senior-full-stack-developer-net-python-with-genai-j108'
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3253903-python-developer-web-scraping "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3277733-data-scientist-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-24/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-24/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3244334-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3274080-senior-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-18/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-18/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/2864074-backend-python-developer-ai-focus "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-15/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-04-15/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3164691-python-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2024-12-04/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2024-12-04/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/2720484-backend-developer-python-developer-web-crawling "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-01-28/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-01-28/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3092387-software-engineer-backend-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-19/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-19/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3262059-senior-python-developer-and-frontend-react-expertise-at-warmly "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3192491-go-python-developer-post-trade-system-russian-speaking "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-02-10/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://wellfound.com/jobs/3192491-go-python-developer-post-trade-system-russian-speaking'
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-02-10/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - job-board - WARNING - No exchange rate found for currency='EUR', link='https://wellfound.com/jobs/3192491-go-python-developer-post-trade-system-russian-speaking'
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3218503-part-time-python-developer-side-job "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3217240-part-time-senior-backend-developer-php-side-job "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3219713-part-time-computer-vision-engineer-ml-engineer-c-qt-software-developer-side-job "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3093508-ai-trainer-cobol-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3151078-senior-full-stack-engineer-ai-platform-alignerr "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3158527-gis-developer-remote "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3190109-devops-engineer-f-m-d "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3277506-platform-product-manager-durban "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3277505-platform-product-manager-jhb "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3277504-platform-product-manager "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3216207-senior-machine-learning-engineer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/838204-remote-junior-web-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:43 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3255961-senior-software-developer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-28/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-28/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3058193-developer-advocate "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3272339-senior-staff-product-manager-platform "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3272340-head-of-customer-success "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3063825-senior-site-reliability-engineer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3246212-team-lead-cloud-and-backend-infrastructure-python-aws-devops "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/2686895-senior-software-engineer-infrastructure "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/2686896-senior-software-engineer-infrastructure "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3254802-full-stack-developer-golang-python-react-flutter-full-time-remote "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-27/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-27/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3196216-blockchain-developer-web-3-applications "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3230271-software-engineer-front-end-equity-compensation-only "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3230268-software-engineer-python-equity-compensation-only "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3259372-sr-linux-engineer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/2737032-ai-ml-engineer-fullstack-python-nodejs "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-01/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-01/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/1813077-backend-development-lead-django "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-25/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-25/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3232033-devops-software-development-engineer "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3203655-python-gis-imagery-mapping-specialist-developer-remote-india "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-01-29/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-01-29/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/3056372-blockchain-data-scientist "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-30/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2025-03-30/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - job-board - INFO - Stored 52 new jobs
++0000 16/12/2026 06:11:44 PM - job-board - INFO - No tags to store
++0000 16/12/2026 06:11:44 PM - job-board - INFO - Stored 52 new payloads
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - job-board - INFO - [Wellfound]: Fetched page=1, found total_pages=2
++0000 16/12/2026 06:11:44 PM - job-board - INFO - [Wellfound]: Fetching pages in batch, total pages: 2, batch info: pages 2-2
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=2 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=2'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 1
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=2 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:44 PM - job-board - INFO - [Wellfound]: Processed page 2
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/2747178-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3275037-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3263452-python-developer-contract already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3208608-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/2402582-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3252809-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/481105-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3280338-junior-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3081273-senior-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3279410-senior-python-developer-j151 already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3171320-lead-python-developer-with-net-j106 already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3168112-senior-full-stack-developer-net-python-with-genai-j108 already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3253903-python-developer-web-scraping already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3277733-data-scientist-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3244334-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3274080-senior-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/2864074-backend-python-developer-ai-focus already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3164691-python-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/2720484-backend-developer-python-developer-web-crawling already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3092387-software-engineer-backend-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3262059-senior-python-developer-and-frontend-react-expertise-at-warmly already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3192491-go-python-developer-post-trade-system-russian-speaking already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3218503-part-time-python-developer-side-job already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3217240-part-time-senior-backend-developer-php-side-job already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3219713-part-time-computer-vision-engineer-ml-engineer-c-qt-software-developer-side-job already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3093508-ai-trainer-cobol-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3151078-senior-full-stack-engineer-ai-platform-alignerr already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3158527-gis-developer-remote already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3190109-devops-engineer-f-m-d already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3277506-platform-product-manager-durban already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3277505-platform-product-manager-jhb already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3277504-platform-product-manager already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3216207-senior-machine-learning-engineer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/838204-remote-junior-web-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3255961-senior-software-developer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3058193-developer-advocate already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3272339-senior-staff-product-manager-platform already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3272340-head-of-customer-success already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3063825-senior-site-reliability-engineer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3246212-team-lead-cloud-and-backend-infrastructure-python-aws-devops already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/2686895-senior-software-engineer-infrastructure already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/2686896-senior-software-engineer-infrastructure already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3254802-full-stack-developer-golang-python-react-flutter-full-time-remote already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3196216-blockchain-developer-web-3-applications already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3230271-software-engineer-front-end-equity-compensation-only already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3230268-software-engineer-python-equity-compensation-only already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3259372-sr-linux-engineer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/2737032-ai-ml-engineer-fullstack-python-nodejs already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/1813077-backend-development-lead-django already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3232033-devops-software-development-engineer already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3203655-python-gis-imagery-mapping-specialist-developer-remote-india already exists, skipping.
++0000 16/12/2026 06:11:44 PM - job-board - INFO - https://wellfound.com/jobs/3056372-blockchain-data-scientist already exists, skipping.
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 1
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 2
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 3
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 4
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 5
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 6
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 7
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 8
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/role/r/software-engineer?page=1'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 9
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/role/r/software-engineer?page=1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 410 Gone"
++0000 16/12/2026 06:11:44 PM - job-board - INFO - [Wellfound]: Job https://wellfound.com/jobs/12345 is no longer available.
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/jobs/12345'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 1
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/jobs/12345'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 2
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/jobs/12345'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 3
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/jobs/12345'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 4
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/jobs/12345'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 5
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/jobs/12345'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 6
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/jobs/12345'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 7
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/jobs/12345'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 8
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '403 Forbidden' for url 'https://wellfound.com/jobs/12345'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"), attempt: 9
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345 "HTTP/1.1 410 Gone"
++0000 16/12/2026 06:11:44 PM - job-board - INFO - [Wellfound]: Job https://wellfound.com/jobs/12345 is no longer available.
++0000 16/12/2026 06:11:44 PM - httpx - INFO - HTTP Request: GET https://wellfound.com/jobs/12345-gone "HTTP/1.1 410 Gone"
++0000 16/12/2026 06:11:44 PM - job-board - INFO - [Wellfound]: Job https://wellfound.com/jobs/12345-gone is no longer available.
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://weworkremotely.com/categories/remote-programming-jobs.rss "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://weworkremotely.com/jobs/job-1 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://weworkremotely.com/jobs/job-2 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://weworkremotely.com/jobs/job-without-salary "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://weworkremotely.com/jobs/job-salary-missing "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: POST https://45bwzj1sgc-3.algolianet.com/1/indexes/*/queries?x-algolia-agent=Algolia+for+JavaScript+%283.35.1%29%3B+Browser&x-algolia-application-id=45BWZJ1SGC&x-algolia-api-key=NmNlZTliM2JlNmIzOGFjOWNjMzRiZDY1NzA0ZmIzMDliMmUzOThlN2QwOWVlYWM1YzdlZjFhODc2ZTBlYTAxNXRhZ0ZpbHRlcnM9JTVCJTVCJTIyam9ic19hcHBsaWNhbnQlMjIlNUQlNUQmYW5hbHl0aWNzVGFncz0lNUIlMjJ3YWFzJTIyJTVEJnVzZXJUb2tlbj1Sb09YblNsYkIxd0JuYUt4MkVQJTJCSnlvVHJhQzRISU9yZHBKaSUyQnQ5dEd1byUzRA%3D%3D "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: POST https://www.workatastartup.com/companies/fetch "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - country_converter.country_converter - WARNING - country_converter: 'san francisco' not found in regex
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - country_converter.country_converter - WARNING - country_converter: 'remote (us timezone)' not found in regex
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:45 PM - country_converter.country_converter - WARNING - country_converter: 'remote - uk or europe' not found in regex
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Creating Tables
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Setting up location validation
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Location validation setup complete. 5296 valid codes available.
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Creating Tables
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Setting up location validation
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Location validation setup complete. 5296 valid codes available.
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Creating Tables
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Setting up location validation
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Location validation setup complete. 5296 valid codes available.
++0000 16/12/2026 06:11:45 PM - job-board - WARNING - Exception captured in Sentry: ValueError(), event_id: mock-event-id
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 3 new jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored tags for 3 jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 3 new payloads
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 0 new jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored tags for 1 jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 0 new payloads
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 0 new jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored tags for 3 jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 0 new payloads
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 1 new jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - No tags to store
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 1 new payloads
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 2 new jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - No tags to store
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 2 new payloads
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Purged 1 old jobs and 1 old payloads.
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Found 1 jobs without tags
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored tags for 1 jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Processed batch of 1 jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - No jobs found without tags
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 3 new jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored tags for 3 jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 3 new payloads
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 3 new jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored tags for 3 jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Stored 3 new payloads
++0000 16/12/2026 06:11:45 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Scheduled job 'test_job' with cron '{'hour': 0, 'minute': 10}'
++0000 16/12/2026 06:11:45 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Scheduled job 'test_job' with cron '{'hour': 0, 'minute': 10}'
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Running job: test_job
++0000 16/12/2026 06:11:45 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Scheduled job 'job1' with cron '{'hour': 0, 'minute': 10}'
++0000 16/12/2026 06:11:45 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Scheduled job 'job2' with cron '{'hour': 0, 'minute': 11}'
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Job scheduler started
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Registered jobs: 
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Job scheduler stopped
++0000 16/12/2026 06:11:45 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Scheduled job 'test_job' with cron '{'hour': 0, 'minute': 10}'
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Cleared all scheduled jobs
++0000 16/12/2026 06:11:45 PM - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Scheduled job 'test_job' with cron '{'hour': 0, 'minute': 10}'
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Running job: fetch_wellfound_jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Running job: fetch_himalayas_jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Running job: purge_old_jobs
++0000 16/12/2026 06:11:45 PM - job-board - INFO - Running job: fill_missing_tags
++0000 16/12/2026 06:11:45 PM - httpx - INFO - HTTP Request: GET https://api.digitalocean.com/v2/security/secrets/job-board?region=blr1 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://api.digitalocean.com/v2/security/secrets/job-board?region=blr1 "HTTP/1.1 500 Internal Server Error"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://api.digitalocean.com/v2/security/secrets/job-board?region=blr1 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://api.digitalocean.com/v2/security/secrets/job-board?region=blr1 "HTTP/1.1 429 Too Many Requests"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://api.digitalocean.com/v2/security/secrets/job-board?region=blr1 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://api.digitalocean.com/v2/security/secrets/job-board?region=blr1 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://api.digitalocean.com/v2/security/secrets/job-board?region=blr1 "HTTP/1.1 403 Forbidden"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://api.digitalocean.com/v2/security/secrets/job-board?region=blr1 "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:46 PM - job-board - WARNING - Retrying due to TimeoutException('Mock Error'), attempt: 1
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://example.com "HTTP/1.1 429 Too Many Requests"
++0000 16/12/2026 06:11:46 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '429 Too Many Requests' for url 'https://example.com'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"), attempt: 1
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://example.com "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://example.com "HTTP/1.1 429 Too Many Requests"
++0000 16/12/2026 06:11:46 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '429 Too Many Requests' for url 'https://example.com'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"), attempt: 1
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://example.com "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://example.com "HTTP/1.1 429 Too Many Requests"
++0000 16/12/2026 06:11:46 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '429 Too Many Requests' for url 'https://example.com'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"), attempt: 1
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://example.com "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://example.com "HTTP/1.1 429 Too Many Requests"
++0000 16/12/2026 06:11:46 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '429 Too Many Requests' for url 'https://example.com'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429"), attempt: 1
++0000 16/12/2026 06:11:46 PM - httpx - INFO - HTTP Request: GET https://example.com "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 404 Not Found"
++0000 16/12/2026 06:11:39 PM - job-board - WARNING - Failed to fetch exchange rate from https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json: Client error '404 Not Found' for url 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://2026-12-16.currency-api.pages.dev/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 404 Not Found"
++0000 16/12/2026 06:11:39 PM - job-board - WARNING - Failed to fetch exchange rate from https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json: Client error '404 Not Found' for url 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://2026-12-16.currency-api.pages.dev/v1/currencies/usd.json "HTTP/1.1 404 Not Found"
++0000 16/12/2026 06:11:39 PM - job-board - WARNING - Retrying due to HTTPStatusError("Client error '404 Not Found' for url 'https://2026-12-16.currency-api.pages.dev/v1/currencies/usd.json'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"), attempt: 1
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:39 PM - httpx - INFO - HTTP Request: GET https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-12-16/v1/currencies/usd.json "HTTP/1.1 200 OK"
++0000 16/12/2026 06:11:46 PM - job-board - WARNING - Exception captured in Sentry: Exception('Test exception'), event_id: <MagicMock name='sentry_sdk.capture_exception()' id='139694329708960'>
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Stored 3 new jobs
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Stored tags for 3 jobs
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Stored 3 new payloads
++0000 16/12/2026 06:11:47 PM - job-board - INFO - Stored 2 new jobs
++0000 16/12/2026 06:11:47 PM - job-board - INFO - Stored tags for 2 jobs
++0000 16/12/2026 06:11:47 PM - job-board - INFO - Stored 2 new payloads
++0000 16/12/2026 06:11:47 PM - job-board - INFO - Stored 4 new jobs
++0000 16/12/2026 06:11:47 PM - job-board - INFO - Stored tags for 4 jobs
++0000 16/12/2026 06:11:47 PM - job-board - INFO - Stored 4 new payloads
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Stored 2 new jobs
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Stored tags for 2 jobs
++0000 16/12/2026 06:11:39 PM - job-board - INFO - Stored 2 new payloads

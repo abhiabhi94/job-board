@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "job-board"
 version = "0.0.1"
-requires_python = ">=3.13"
+requires-python = ">=3.13"
 authors = [
     {"name" = "someone", "email" = "someone@example.com"}
 ]
