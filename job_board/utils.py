@@ -296,7 +296,9 @@ def log_to_sentry(exception: Exception, service_name: str, tags=None) -> str | N
         scope.set_tag(tag_name, tag_value)
     event_id = sentry_sdk.capture_exception(exception)
 
-    logger.error(f"Exception captured in Sentry: {exception!r}, event_id: {event_id}")
+    # WARNING keeps this line out of Sentry issues (event_level=ERROR), so the
+    # capture above stays the only issue for this exception.
+    logger.warning(f"Exception captured in Sentry: {exception!r}, event_id: {event_id}")
     return event_id
 
 

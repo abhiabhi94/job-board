@@ -128,7 +128,7 @@ def test_get_exchange_rate(respx_mock):
     )
 
 
-def test_log_to_sentry():
+def test_log_to_sentry(caplog):
     with mock.patch("job_board.utils.sentry_sdk") as mock_sentry_sdk:
         log_to_sentry(
             Exception("Test exception"),
@@ -137,6 +137,8 @@ def test_log_to_sentry():
         )
 
     mock_sentry_sdk.capture_exception.assert_called_once()
+    [record] = caplog.records
+    assert record.levelname == "WARNING"
 
     with (
         mock.patch.object(config, "ENV", "dev"),
