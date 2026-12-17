@@ -98,7 +98,10 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 OPENAI_READ_TIMEOUT = int(os.getenv("OPENAI_READ_TIMEOUT", 100))  # seconds
 
 WORK_AT_A_STARTUP_COOKIE = get_secret("WORK_AT_A_STARTUP_COOKIE")
-WORK_AT_A_STARTUP_CSRF_TOKEN = get_secret("WORK_AT_A_STARTUP_CSRF_TOKEN")
+# algolia filters for the jobs to fetch, see the README for the attributes.
+WORK_AT_A_STARTUP_FILTERS = os.getenv(
+    "WORK_AT_A_STARTUP_FILTERS", "(role:eng) AND (remote:yes OR remote:only)"
+)
 # keep the concurrency low, to avoid getting blocked by wellfound.
 WELLFOUND_REQUESTS_BATCH_SIZE = int(os.getenv("WELLFOUND_REQUESTS_BATCH_SIZE", 5))
 # Wellfound's Cloudflare blocks datacenter IPs, so production routes it through

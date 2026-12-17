@@ -161,8 +161,12 @@ for the salary, skills, locations and company name.
 
 
 #### [Work At A Startup](https://workatastartup.com)
-- They don't show all jobs unless you're logged in to their profile.
-- For now, the browser cookies(after logging in) are used
-  to make requests and scrape.
-    - These cookies seem to be long-lasting(haven't needed to change them even
-    once since this was implemented.)
+- Jobs are searched on their Algolia index, with every page fetched.
+  The search key is only given to logged in users and expires in a day, so the
+  session cookie(`WORK_AT_A_STARTUP_COOKIE`, the `_bf_session_key` cookie
+  after logging in) is used to get a fresh key from `/companies` on every run.
+- `WORK_AT_A_STARTUP_FILTERS`(default:
+  `(role:eng) AND (remote:yes OR remote:only)`) narrows the jobs, with
+  attributes like `eng_type`, `us_visa_required`, `job_type` and `has_salary`.
+- The search has no salary amount, so the detail page of every new job is
+  fetched for it.

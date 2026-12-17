@@ -147,7 +147,7 @@ Portals auto-register via `__init_subclass__` into the `PORTALS` dictionary usin
 - **WeWorkRemotely**: RSS feed via httpx; job detail pages via `browser_client` (curl_cffi impersonating Chrome; Cloudflare 403s httpx's TLS fingerprint)
 - **Wellfound**: `browser_client`/`async_browser_client` (curl_cffi) through `WELLFOUND_PROXY`, a free Cloudflare WARP SOCKS5 proxy (`warp-proxy` service, set up by `infra/playbook.yml`), because Wellfound's Cloudflare blocks datacenter IPs. Detail pages are spaced by `WELLFOUND_DETAIL_DELAY` (default 0.75 s) to stay under its ~80/min rate limit. See `scrapfly-alternative.md`
 - **LinkedIn**: Uses the undocumented logged-out job search endpoints; searches remote jobs from the last 24 hours using `LINKEDIN_KEYWORDS`/`LINKEDIN_LOCATION`, capped at `LINKEDIN_MAX_PAGES` pages to stay under rate limits
-- **Work At A Startup**: Requires authenticated cookies (`WORK_AT_A_STARTUP_COOKIE` and `WORK_AT_A_STARTUP_CSRF_TOKEN`)
+- **Work At A Startup**: Gets a fresh, day-long Algolia search key from the logged-in `/companies` page (`window.AlgoliaOpts`, needs `WORK_AT_A_STARTUP_COOKIE`), pages through the jobs matching `WORK_AT_A_STARTUP_FILTERS`, and reads each new job's detail page (Inertia `data-page` props) for the salary
 - **Wellfound**: Needs many requests and may block busy clients, so it is scheduled separately, once a day at noon
 
 ### Dependencies
@@ -202,7 +202,7 @@ Secrets are read with `get_secret()`: in production, systemd passes a read-only 
 **Critical environment variables**:
 - `DATABASE_URL`: PostgreSQL connection string
 - `LLM_PROVIDER` (`openai` | `anthropic`) with `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`: tag extraction (`ANTHROPIC_MODEL` defaults to `claude-haiku-5-5`)
-- `WORK_AT_A_STARTUP_COOKIE` & `WORK_AT_A_STARTUP_CSRF_TOKEN`: Required for Work At A Startup
+- `WORK_AT_A_STARTUP_COOKIE`: Session cookie for Work At A Startup
 - `ENV`: Set to `dev` for development, `test` for testing (auto-drops into pdb on exceptions)
 
 ## Important Patterns

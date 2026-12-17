@@ -1,0 +1,32 @@
+{
+  "results": [
+    {
+      "hits": [
+        {
+          "id": 130925,
+          "title": "Game QA Tester ($10/game, ~$70/hour average)",
+          "description": "Million (YC W24) is hiring Game QA Testers.\\\n\\\nPlay 3D games, find gameplay bugs and visual errors, and clearly report the problems you find. We're looking for people who are good at finding gameplay bugs and have an eye for visuals.\\\n\\\nThis is a remote contract role for reviewers in the Australia, ",
+          "remote": "only",
+          "created_at": "2026-12-15T20:50:00.856Z",
+          "skills": [],
+          "locations_for_search": [],
+          "company_name": "Million"
+        },
+        {
+          "id": 130881,
+          "title": "Forward Deployed Engineer",
+          "description": "# About Enode\n\nThe grid was built for predictable, centralised power. Today it's absorbing intermittent supply from grid scale solar and wind, alongside dynamic demand from EVs, heat pumps, and home batteries. The missing piece is software that can connect and orchestrate these devices at scale.  \n ",
+          "remote": "only",
+          "created_at": "2026-12-15T16:22:16.756Z",
+          "skills": [],
+          "locations_for_search": [],
+          "company_name": "Enode"
+        }
+      ],
+      "page": 1,
+      "nbPages": 2,
+      "nbHits": 4,
+      "hitsPerPage": 2
+    }
+  ]
+}
