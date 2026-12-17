@@ -9,6 +9,7 @@ from freezegun import freeze_time
 
 from job_board import config
 from job_board.models import store_jobs
+from job_board.portals import PORTALS
 from job_board.portals.parser import Job as JobListing
 from job_board.utils import utcnow_naive
 from job_board.views import API_PER_PAGE
@@ -16,6 +17,8 @@ from job_board.views import (
     app as flask_app,
 )
 from job_board.views import AVAILABLE_TAGS
+from job_board.views import location_name
+from job_board.views import parse_bool
 from job_board.views import VIEWS_PER_PAGE
 
 now = utcnow_naive()
@@ -75,6 +78,14 @@ def test_get_jobs(db_session, client, captured_templates):
         "posted_on": now - timedelta(days=config.JOB_AGE_LIMIT_DAYS),
         "sort": "posted_on_desc",
         "location": None,
+        "posted_within_days": None,
+        "portals": [],
+    }
+    assert context["posted_within_options"][0] == {
+        "days": 1,
+        "posted_on": (now - timedelta(days=1))
+        .replace(minute=0, second=0, microsecond=0)
+        .isoformat(timespec="minutes"),
     }
     # remove the get_url method from pagination
     # as it is not needed in the test
@@ -205,6 +216,231 @@ def test_get_jobs_with_filters(db_session, client, captured_templates):
     assert filters["tags"] == ["python", "remote"]
     assert filters["is_remote"] is True
     assert filters["sort"] == "posted_on_desc"
+
+
+@freeze_time(now)
+def test_get_jobs_posted_on_and_empty_salary(db_session, client, captured_templates):
+    store_jobs(
+        [
+            JobListing(
+                link="https://example.com/new-job",
+                title="New Job",
+                min_salary=30000,
+                is_remote=True,
+                posted_on=now - timedelta(hours=12),
+                tags=["python"],
+                payload="some data",
+            ),
+            JobListing(
+                link="https://example.com/old-job",
+                title="Old Job",
+                min_salary=30000,
+                is_remote=True,
+                posted_on=now - timedelta(days=5),
+                tags=["python"],
+                payload="some data",
+            ),
+        ]
+    )
+
+    posted_on = (now - timedelta(days=1)).isoformat(timespec="minutes")
+    response = client.get("/", query_string={"posted_on": posted_on, "min_salary": ""})
+
+    assert response.status_code == 200
+    context = captured_templates[-1].context
+    assert [job.link for job in context["jobs"]] == ["https://example.com/new-job"]
+    assert context["current_filters"]["posted_within_days"] == 1
+    assert context["current_filters"]["min_salary"] == Decimal("20000")
+    assert "Last 24 hours" in response.text
+
+    for min_salary in ("abc", "NaN", "Infinity", "-5"):
+        response = client.get("/", query_string={"min_salary": min_salary})
+        assert response.status_code == 200
+        filters = captured_templates[-1].context["current_filters"]
+        assert filters["min_salary"] == 20000
+
+    # an offset is converted to naive UTC
+    utc_posted_on = (now - timedelta(days=1)).isoformat(timespec="minutes") + "Z"
+    ist_posted_on = (
+        now + timedelta(hours=5, minutes=30) - timedelta(days=1)
+    ).isoformat(timespec="minutes") + "+05:30"
+    for posted_on in (utc_posted_on, ist_posted_on):
+        response = client.get("/", query_string={"posted_on": posted_on})
+        assert response.status_code == 200
+        context = captured_templates[-1].context
+        assert [job.link for job in context["jobs"]] == ["https://example.com/new-job"]
+        assert context["current_filters"]["posted_within_days"] == 1
+
+    for posted_on in ("0001-01-01T00:00:00+05:00", "9999-12-31T23:59:59-05:00"):
+        response = client.get("/", query_string={"posted_on": posted_on})
+        assert response.status_code == 200
+        assert (
+            captured_templates[-1].context["current_filters"]["posted_within_days"]
+            is None
+        )
+
+    # a shared "last 24 hours" link still matches a few hours later
+    with freeze_time(now + timedelta(hours=3)):
+        client.get("/", query_string={"posted_on": utc_posted_on})
+    assert captured_templates[-1].context["current_filters"]["posted_within_days"] == 1
+
+    response = client.get(
+        "/", query_string={"include_without_salary": "false", "min_salary": 0}
+    )
+    assert (
+        captured_templates[-1].context["current_filters"]["include_without_salary"]
+        is False
+    )
+
+
+def test_get_jobs_filter_url(db_session, client, captured_templates):
+    response = client.get(
+        "/",
+        query_string={
+            "tags": ["python", "rust"],
+            "location": "US",
+            "page": 2,
+        },
+    )
+
+    assert response.status_code == 200
+    filter_url = captured_templates[-1].context["filter_url"]
+    assert filter_url(location=None) == "/?tags=python&tags=rust"
+    assert filter_url(tags=["rust"], is_remote="") == (
+        "/?tags=rust&location=US&is_remote="
+    )
+
+
+@patch("job_board.views.VIEWS_PER_PAGE", new=1)
+def test_remote_filter_stays_off(db_session, client, captured_templates):
+    store_jobs(
+        [
+            JobListing(
+                link=f"https://example.com/onsite-{i}",
+                title=f"On-site {i}",
+                min_salary=50_000,
+                is_remote=False,
+                tags=["python"],
+                payload="some data",
+            )
+            for i in range(2)
+        ]
+        + [
+            JobListing(
+                link="https://example.com/remote",
+                title="Remote",
+                min_salary=50_000,
+                is_remote=True,
+                tags=["python"],
+                payload="some data",
+            )
+        ]
+    )
+
+    # turn remote off, then add a tag, then go to the next page
+    client.get("/", query_string={"is_remote": "false"})
+    filter_url = captured_templates[-1].context["filter_url"]
+    client.get(filter_url(tags=["python"]))
+    context = captured_templates[-1].context
+    assert context["current_filters"]["is_remote"] is False
+    assert context["pagination"]["total_jobs"] == 2
+
+    client.get(context["pagination"]["get_url"](2))
+    context = captured_templates[-1].context
+    assert context["current_filters"]["is_remote"] is False
+    assert context["current_filters"]["tags"] == ["python"]
+    assert context["jobs"][0].link.startswith("https://example.com/onsite-")
+
+    # dropping the param goes back to the remote-only default
+    client.get(filter_url(is_remote=None))
+    assert captured_templates[-1].context["current_filters"]["is_remote"] is True
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [("true", True), ("ON", True), ("1", True), ("false", False), ("", False)],
+)
+def test_parse_bool(value, expected):
+    assert parse_bool(value) is expected
+
+
+def test_get_jobs_invalid_remote_value_uses_default(client, captured_templates):
+    response = client.get("/", query_string={"is_remote": "maybe"})
+    assert response.status_code == 200
+    assert captured_templates[-1].context["current_filters"]["is_remote"] is True
+
+
+def test_get_jobs_portal_filter(db_session, client, captured_templates):
+    store_jobs(
+        [
+            JobListing(
+                link=f"{base_url}/jobs/1",
+                title=f"Job at {base_url}",
+                min_salary=50_000,
+                is_remote=True,
+                tags=["python"],
+                payload="some data",
+            )
+            for base_url in (
+                "https://remotive.com",
+                "https://www.linkedin.com",
+                "https://wellfound.com",
+            )
+        ]
+    )
+
+    response = client.get("/", query_string={"portal": ["remotive", "linkedin"]})
+    assert response.status_code == 200
+    context = captured_templates[-1].context
+    assert {job.portal_name for job in context["jobs"]} == {"Remotive", "LinkedIn"}
+    assert context["current_filters"]["portals"] == ["remotive", "linkedin"]
+    assert {"name": "remotive", "display_name": "Remotive"} in context[
+        "available_portals"
+    ]
+    assert "portal=remotive&portal=linkedin" in context["pagination"]["get_url"](2)
+
+    response = client.get("/.json", query_string={"portal": "wellfound"})
+    assert [job["portal_name"] for job in response.json["jobs"]] == ["Wellfound"]
+
+    response = client.get("/", query_string={"portal": "nope"})
+    assert response.status_code == 400
+
+
+def test_get_jobs_portal_filter_matches_each_portal(
+    db_session, client, captured_templates
+):
+    store_jobs(
+        [
+            JobListing(
+                link=f"{portal.base_url}/jobs/{name}",
+                title=f"Job at {name}",
+                min_salary=50_000,
+                is_remote=True,
+                tags=["python"],
+                payload="some data",
+            )
+            for name, portal in PORTALS.items()
+        ]
+    )
+
+    for name, portal in PORTALS.items():
+        client.get("/", query_string={"portal": name})
+        jobs = captured_templates[-1].context["jobs"]
+        assert [job.link for job in jobs] == [f"{portal.base_url}/jobs/{name}"]
+        assert jobs[0].portal_name == portal.display_name
+
+
+@pytest.mark.parametrize(
+    "code, name",
+    [
+        ("US", "United States"),
+        ("TW", "Taiwan"),
+        ("US-NY", "New York, US"),
+        ("XX", "XX"),
+    ],
+)
+def test_location_name(code, name):
+    assert location_name(code) == name
 
 
 def test_get_jobs_sorting(db_session, client, captured_templates):

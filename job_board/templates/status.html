@@ -2,10 +2,6 @@
 
 {% block title %}Status · Tech Job Board{% endblock %}
 
-{% block header_nav %}
-<a href="{{ url_for('get_jobs') }}" class="text-sm font-medium text-primary hover:underline">&larr; Jobs</a>
-{% endblock %}
-
 {% block content %}
 {% set health_styles = {
     "ok": ("Healthy", "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"),
