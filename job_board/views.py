@@ -5,7 +5,6 @@ from datetime import timedelta
 from datetime import UTC
 from decimal import Decimal
 from decimal import InvalidOperation
-from enum import StrEnum
 
 import humanize
 import pycountry
@@ -18,15 +17,18 @@ from flask import request
 from flask import url_for
 
 from job_board import config
-from job_board.models import Job
+from job_board.mcp_server import blueprint as mcp_blueprint
 from job_board.portals import PORTALS
 from job_board.query import count_jobs
 from job_board.query import filter_jobs
+from job_board.query import ORDER_BY
+from job_board.query import SortOption
 from job_board.status import get_status
 from job_board.utils import utcnow_naive
 
 app = Flask(__name__)
 app.jinja_env.filters["naturaltime"] = humanize.naturaltime
+app.register_blueprint(mcp_blueprint)
 
 
 @functools.cache
@@ -97,12 +99,6 @@ def parse_bool(value: str) -> bool:
     raise ValueError(value)
 
 
-class SortOption(StrEnum):
-    SALARY_DESC = "salary_desc"
-    POSTED_ON_DESC = "posted_on_desc"
-    CREATED_AT_DESC = "created_at_desc"
-
-
 @app.route("/status.json")
 @app.route("/status")
 def status():
@@ -153,18 +149,9 @@ def get_jobs():
             abort(400, "Invalid location code")
 
     sort = request.args.get("sort", type=str, default=SortOption.POSTED_ON_DESC)
-    match sort:
-        case SortOption.SALARY_DESC:
-            order_by = (
-                Job.max_salary.desc().nullslast(),
-                Job.min_salary.desc().nullslast(),
-            )
-        case SortOption.POSTED_ON_DESC:
-            order_by = Job.posted_on.desc()
-        case SortOption.CREATED_AT_DESC:
-            order_by = Job.created_at.desc()
-        case _:
-            abort(400, "Invalid sort parameter")
+    if sort not in ORDER_BY:
+        abort(400, "Invalid sort parameter")
+    order_by = ORDER_BY[sort]
 
     page = request.args.get("page", type=int, default=1)
 
