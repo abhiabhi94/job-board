@@ -1,40 +1,101 @@
 import json
+import re
 import urllib.parse
+from datetime import datetime
+from functools import cached_property
+
+import httpx
+from lxml import html
 
 from job_board import config
+from job_board.logger import logger
 from job_board.portals.base import BasePortal
-from job_board.portals.parser import Job
 from job_board.portals.parser import JobParser
+from job_board.utils import BROWSER_HEADERS
 from job_board.utils import get_iso2
 from job_board.utils import http_client
-from job_board.utils import jinja_env
+from job_board.utils import retry_on_http_errors
+
+JOB_URL = "https://www.workatastartup.com/jobs/{job_id}"
+# the logged in companies page has the algolia search key for the session.
+COMPANIES_URL = "https://www.workatastartup.com/companies"
+ALGOLIA_URL = "https://{app}-dsn.algolia.net/1/indexes/*/queries"
+ALGOLIA_INDEX = "WaaSPublicCompanyJob_created_at_desc_production"
+ALGOLIA_OPTS_REGEX = re.compile(r"window\.AlgoliaOpts\s*=\s*(?P<opts>\{.*?\});")
+# a logged out key can't see any jobs.
+LOGGED_OUT_TAG_FILTERS = "(none)"
+HITS_PER_PAGE = 100
+ALGOLIA_ATTRIBUTES = [
+    "id",
+    "title",
+    "description",
+    "remote",
+    "created_at",
+    "skills",
+    "locations_for_search",
+    "company_name",
+]
+
+
+class WorkAtAStartupError(Exception):
+    pass
+
+
+def get_page_props(content: str) -> dict:
+    """Returns the props of an Inertia page, which hold its data."""
+    elements = html.fromstring(content).cssselect("[data-page]")
+    if len(elements) != 1:
+        raise WorkAtAStartupError(
+            f"Expected a single [data-page] element, found {len(elements)}."
+        )
+    return json.loads(elements[0].get("data-page"))["props"]
 
 
 class Parser(JobParser):
     def get_link(self) -> str:
-        return f"https://www.workatastartup.com/jobs/{self.item['id']}"
+        return JOB_URL.format(job_id=self.item["id"])
+
+    @cached_property
+    def detail(self) -> dict:
+        """The job's own page, the search has no salary. Empty if it is gone."""
+        content = self._get_detail()
+        if content is None:
+            return {}
+        return get_page_props(content)
+
+    @retry_on_http_errors()
+    def _get_detail(self) -> str | None:
+        url = self.get_link()
+        try:
+            with http_client(headers=BROWSER_HEADERS) as client:
+                return client.get(url).text
+        except httpx.HTTPStatusError as exception:
+            if exception.response.status_code != 404:
+                raise
+            logger.info(f"[WorkAtAStartup]: Job {url} is no longer available.")
+            return None
 
     def get_title(self):
         return self.item["title"]
 
     def get_description(self):
-        return self.item["description"]
+        return self.item["description"] or ""
 
-    def get_posted_on(self):
-        return None
+    def get_posted_on(self) -> datetime:
+        return datetime.fromisoformat(self.item["created_at"])
 
     def get_salary_range(self):
-        compensation = self.item["pretty_salary_range"]
-        return self.parse_salary_range(compensation=compensation)
+        salary = self.detail.get("job", {}).get("salaryRange")
+        return self.parse_salary_range(compensation=salary)
 
     def get_is_remote(self) -> bool:
-        return self.item["remote"].lower() in {"yes", "only"}
+        return self.item["remote"] in {"yes", "only"}
 
     def get_tags(self) -> list[str]:
-        return [s["name"] for s in self.item["skills"]]
+        return self.item["skills"] or []
 
     def get_locations(self) -> list[str]:
-        return self.parse_locations(self.item["locations"])
+        return self.parse_locations(self.item["locations_for_search"] or [])
 
     @staticmethod
     def parse_locations(locations: list[str]) -> list[str]:
@@ -42,9 +103,6 @@ class Parser(JobParser):
         # so, keeping this as a set to avoid duplicates.
         parsed_locations = set()
         for location in locations:
-            if not isinstance(location, str):
-                continue
-
             country = None
             if location.count(",") == 2:
                 # example: "New York, NY, USA"
@@ -58,77 +116,84 @@ class Parser(JobParser):
                 # they are some times returned as full names,
                 # sometimes abbreviations, sometimes codes etc,
                 location = country
-            if iso_code := get_iso2(location):
+            if iso_code := get_iso2(location.strip()):
                 parsed_locations.add(iso_code)
-        return list(parsed_locations)
+        return sorted(parsed_locations)
 
     def get_company_name(self) -> str:
-        return self.item["_company"]["name"]
-
-
-ALGOLIA_URL = "https://45bwzj1sgc-3.algolianet.com/1/indexes/*/queries"
+        return self.item["company_name"]
 
 
 class WorkAtAStartup(BasePortal):
     portal_name = "workatastartup"
     base_url = "https://www.workatastartup.com"
     display_name = "Work At A Startup"
-    url = "https://www.workatastartup.com/companies/fetch"
+    url = COMPANIES_URL
     api_data_format = "json"
     parser_class = Parser
 
-    def make_request(self) -> list[Job]:
-        template = jinja_env.get_template("work-at-a-startup-request-params.json")
-        request_data = json.loads(template.render(hits_per_page=100))
+    def make_request(self) -> list[dict]:
+        opts = self.get_algolia_opts()
+        pages = []
+        page = 0
+        while True:
+            result = self._search(opts, page=page)
+            pages.append(result)
+            page += 1
+            if page >= result["nbPages"]:
+                break
+        return pages
+
+    @retry_on_http_errors()
+    def get_algolia_opts(self) -> dict:
+        """
+        Returns the app and the search key of the logged in session.
+        The key expires in a day, so it is fetched on every run.
+        """
+        with http_client(
+            headers=BROWSER_HEADERS,
+            cookies={"_bf_session_key": config.WORK_AT_A_STARTUP_COOKIE},
+        ) as client:
+            content = client.get(self.url).text
+
+        if not (match := ALGOLIA_OPTS_REGEX.search(content)):
+            raise WorkAtAStartupError("No Algolia search key found on the page.")
+        opts = json.loads(match.group("opts"))
+        if opts.get("tag_filters") in {None, LOGGED_OUT_TAG_FILTERS}:
+            raise WorkAtAStartupError(
+                "Not logged in, WORK_AT_A_STARTUP_COOKIE has probably expired."
+            )
+        return opts
+
+    @retry_on_http_errors()
+    def _search(self, opts: dict, *, page: int) -> dict:
+        params = {
+            "query": "",
+            "page": page,
+            "hitsPerPage": HITS_PER_PAGE,
+            "filters": config.WORK_AT_A_STARTUP_FILTERS,
+            # one company can have many jobs.
+            "distinct": "false",
+            "attributesToRetrieve": json.dumps(ALGOLIA_ATTRIBUTES),
+            "attributesToHighlight": "[]",
+            "attributesToSnippet": "[]",
+        }
         with http_client() as client:
             response = client.post(
-                ALGOLIA_URL,
-                params=request_data["query_params"],
+                ALGOLIA_URL.format(app=opts["app"].lower()),
+                params={"x-algolia-application-id": opts["app"]},
                 json={
                     "requests": [
                         {
-                            "indexName": (
-                                "WaaSPublicCompanyJob_created_at_desc_production"
-                            ),
-                            "params": urllib.parse.urlencode(request_data["params"]),
+                            "indexName": ALGOLIA_INDEX,
+                            "params": urllib.parse.urlencode(params),
                         }
-                    ]
+                    ],
+                    "apiKey": opts["key"],
                 },
             )
+        (result,) = response.json()["results"]
+        return result
 
-        company_ids = [
-            hit["company_id"]
-            for result in response.json()["results"]
-            for hit in result["hits"]
-        ]
-
-        cookies = {
-            "_bf_session_key": config.WORK_AT_A_STARTUP_COOKIE,
-        }
-        headers = {
-            "x-csrf-token": config.WORK_AT_A_STARTUP_CSRF_TOKEN,
-        }
-        with http_client(
-            cookies=cookies,
-            headers=headers,
-        ) as client:
-            response = client.post(
-                self.url,
-                json={"ids": company_ids},
-            )
-
-        return response.json()
-
-    def get_items(self, data) -> list:
-        # data is a list of data from all pages.
-        # we need to extract the job data from each page.
-        items = []
-        for company in data["companies"]:
-            # Create a copy of company data without 'jobs' to avoid circular reference
-            # when serializing job items that contain the company reference
-            company_copy = dict(company)
-            company_copy.pop("jobs", None)
-            for job in company["jobs"]:
-                job["_company"] = company_copy
-                items.append(job)
-        return items
+    def get_items(self, data: list[dict]) -> list[dict]:
+        return [hit for page in data for hit in page["hits"]]

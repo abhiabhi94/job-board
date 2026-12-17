@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "hits": [
+        {
+          "id": 131124,
+          "title": "Senior Software Engineer, Billing & Accounts",
+          "description": "### **Why AssemblyAI**\n\nAssemblyAI builds the best-in-class Voice AI models powering the next generation of voice applications. We have a lab, and we also power our own models in our own proprietary inference environment. Our models serve 500M+ inference calls monthly, and process nearly 2 million h",
+          "remote": "yes",
+          "created_at": "2026-12-16T15:16:52.273Z",
+          "skills": [
+            "Python",
+            "PostgreSQL"
+          ],
+          "locations_for_search": [
+            "US",
+            "NY, US",
+            "New York, NY, US"
+          ],
+          "company_name": "AssemblyAI"
+        },
+        {
+          "id": 131123,
+          "title": "Senior Fullstack Engineer, Growth / AI ",
+          "description": "Postscript is the AI-powered, all-in-one retention platform trusted by 20,000+ Shopify brands, including Brooklinen, Ruggable, True Classic, and Dr. Squatch.\n\nOur mission is to maximize the lifetime value of every shopper. We built the best-in-class SMS platform, expanded into email, and launched re",
+          "remote": "yes",
+          "created_at": "2026-12-16T15:16:22.715Z",
+          "skills": [],
+          "locations_for_search": [
+            "PDE",
+            "PDE"
+          ],
+          "company_name": "Postscript"
+        }
+      ],
+      "page": 0,
+      "nbPages": 2,
+      "nbHits": 4,
+      "hitsPerPage": 2
+    }
+  ]
+}

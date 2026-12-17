@@ -85,7 +85,7 @@ The deployment automatically manages the job scheduler:
 App secrets live in **DigitalOcean Secrets Manager**, in one secret named
 `job-board` (region `blr1`). Its keys are the names the app reads:
 `DATABASE_URL`, `SENTRY_DSN`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
-`HIMALAYAS_API_KEY`, `WORK_AT_A_STARTUP_COOKIE`, `WORK_AT_A_STARTUP_CSRF_TOKEN`.
+`HIMALAYAS_API_KEY`, `WORK_AT_A_STARTUP_COOKIE`.
 No secret is written to `.env`.
 
 - **Token**: a DigitalOcean token with only the `secret:read` scope, in the
