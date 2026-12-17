@@ -2,267 +2,331 @@
 
 {% block title %}Tech Job Listings{% endblock %}
 
+{% set field_class = "w-full h-10 px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" %}
+{% set label_class = "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5" %}
+{% set menu_class = "absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 hidden" %}
+{% set option_class = "px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" %}
+{% set chip_class = "inline-flex items-center gap-1 h-7 pl-2.5 pr-1.5 rounded-full text-xs font-medium bg-primary-light text-primary-dark dark:bg-primary/15 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-primary/25 focus-visible:outline-2 focus-visible:outline-primary" %}
+
+{% set location_label = current_filters.location|location_name if current_filters.location else "Any location" %}
+{% set sort_labels = {
+    SortOption.POSTED_ON_DESC: "Newest posted",
+    SortOption.SALARY_DESC: "Highest salary",
+    SortOption.CREATED_AT_DESC: "Recently added",
+} %}
+{% set posted_option = posted_within_options|selectattr("days", "equalto", current_filters.posted_within_days)|first %}
+
+{% set active_filter_count = [not current_filters.is_remote, current_filters.min_salary, current_filters.include_without_salary, current_filters.location, current_filters.posted_within_days is not none]|select|list|length + current_filters.tags|length + current_filters.portals|length %}
+
+{% macro remove_icon() -%}
+<svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4.5 4.5l7 7m0-7l-7 7"/></svg>
+{%- endmacro %}
+
+{% macro posted_label(days) -%}
+{% if days == 1 %}Last 24 hours{% else %}Last {{ days }} days{% endif %}
+{%- endmacro %}
+
 {% block content %}
-    <div class="bg-accent-light dark:bg-yellow-900/20 border-l-4 border-accent dark:border-yellow-500 p-4 mb-8 rounded-r-lg">
-        <p class="text-amber-800 dark:text-yellow-200 text-sm leading-relaxed">
-            <strong class="font-semibold">Disclaimer:</strong> These job listings have been aggregated from multiple sources for your convenience. We don't endorse or guarantee any of these positions. Please do your own research before applying.
-        </p>
+    <div class="mb-6 sm:mb-8 max-w-2xl">
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Tech jobs, filtered for you</h1>
+        <p class="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">Fresh listings from remote job boards, with salary, location and stack up front.</p>
+        <p class="mt-2 text-xs text-gray-500 dark:text-gray-500">Listings are collected from other sites; we don't endorse or guarantee them. Please check the details before applying.</p>
     </div>
 
-    <section class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8" role="search" aria-label="Job filters">
-        <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-6">Filter Jobs</h2>
-        <form id="filter-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" method="get" action="{{ url_for('get_jobs') }}" role="form" aria-label="Job search filters">
-            <div class="space-y-2">
-                <label for="min_salary" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Minimum Salary ($)</label>
-                <div class="space-y-3">
-                    <input type="number" id="min_salary" name="min_salary" min="0" step="1000" value="{{ current_filters.min_salary }}" placeholder="20,000"
-                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
-                           aria-describedby="salary-help">
-                    <div class="flex items-center">
-                        <input type="checkbox" id="include_without_salary" name="include_without_salary" value="true" {% if current_filters.include_without_salary %}checked{% endif %}
-                               class="h-4 w-4 text-primary focus:ring-primary border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded">
-                        <label for="include_without_salary" class="ml-2 text-sm text-gray-600 dark:text-gray-400">Include jobs without salary</label>
-                    </div>
-                </div>
-            </div>
+    <div class="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8 items-start">
+        <aside class="mb-6 lg:mb-0 lg:sticky lg:top-20" aria-label="Job filters">
+            <button type="button" id="filters-toggle"
+                    class="lg:hidden w-full h-10 flex items-center justify-between px-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm font-medium focus-visible:outline-2 focus-visible:outline-primary"
+                    aria-expanded="false" aria-controls="filters-panel">
+                <span class="inline-flex items-center gap-2">
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></svg>
+                    Filters
+                    {% if active_filter_count %}<span class="inline-grid place-items-center min-w-5 h-5 px-1 rounded-full bg-primary text-white text-xs tabular-nums">{{ active_filter_count }}</span>{% endif %}
+                </span>
+                <svg class="filters-arrow w-4 h-4 text-gray-400 transition-transform" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            </button>
 
-            <div class="space-y-2">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Location</label>
-                <div class="location-dropdown relative">
-                    <button type="button" class="location-button w-full flex items-center justify-between px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-primary" id="location-button">
-                        <span class="location-text text-gray-700 dark:text-gray-300">
-                            {% if current_filters.location %}
-                                {% for country in countries %}
-                                    {% if country.code == current_filters.location %}{{ country.name }}{% endif %}
-                                {% endfor %}
-                            {% else %}
-                                Any Location
-                            {% endif %}
-                        </span>
-                        <svg class="location-arrow w-4 h-4 text-gray-400 dark:text-gray-500 transition-transform" viewBox="0 0 12 12">
-                            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
-                        </svg>
-                    </button>
-                    <div class="location-options absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg z-10 hidden max-h-60 overflow-y-auto" id="location-options">
-                        <input type="hidden" name="location" value="{{ current_filters.location or '' }}">
-                        <div class="p-2 border-b border-gray-100 dark:border-gray-600">
-                            <input type="text" id="location-search" placeholder="Search countries..." class="w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-500 rounded bg-white dark:bg-gray-600 text-gray-900 dark:text-gray-100 focus:ring-1 focus:ring-primary focus:border-primary">
+            <div id="filters-panel" class="hidden lg:block mt-2 lg:mt-0 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5">
+                <form id="filter-form" class="space-y-6" method="get" action="{{ url_for('get_jobs') }}" role="search" aria-label="Job search filters">
+                    <div>
+                        <label for="min_salary" class="{{ label_class }}">Minimum salary</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-3 flex items-center text-sm text-gray-400 pointer-events-none" aria-hidden="true">$</span>
+                            <input type="number" id="min_salary" name="min_salary" min="0" step="1000" inputmode="numeric"
+                                   value="{{ current_filters.min_salary }}" placeholder="20000"
+                                   class="{{ field_class }} pl-7 tabular-nums">
                         </div>
-                        <div class="location-option px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-600 cursor-pointer text-sm text-gray-700 dark:text-gray-300" data-value="">Any Location</div>
-                        {% for country in countries %}
-                            <div class="location-option px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-600 cursor-pointer text-sm text-gray-700 dark:text-gray-300" data-value="{{ country.code }}" data-search="{{ country.name|lower }}">{{ country.name }}</div>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            <div class="space-y-2">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Work Type</label>
-                <div class="space-y-2">
-                    <div class="flex items-center">
-                        <input type="checkbox" id="is_remote" name="is_remote" value="true" {% if current_filters.is_remote %}checked{% endif %}
-                               class="h-4 w-4 text-primary focus:ring-primary border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded">
-                        <label for="is_remote" class="ml-2 text-sm text-gray-700 dark:text-gray-300">Remote only</label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="space-y-2">
-                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Sort</label>
-                <div class="sort-dropdown relative">
-                    <button type="button" class="sort-button w-full flex items-center justify-between px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-primary" id="sort-button">
-                        <span class="sort-text text-gray-700 dark:text-gray-300">
-                            {% if current_filters.sort == SortOption.POSTED_ON_DESC %}
-                                Last Posted
-                            {% elif current_filters.sort == SortOption.SALARY_DESC %}
-                                Salary
-                            {% else %}
-                                Select order
-                            {% endif %}
-                        </span>
-                        <svg class="sort-arrow w-4 h-4 text-gray-400 dark:text-gray-500 transition-transform" viewBox="0 0 12 12">
-                            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
-                        </svg>
-                    </button>
-                    <div class="sort-options absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg z-10 hidden" id="sort-options">
-                        <input type="hidden" name="sort" value="{{ current_filters.sort or '' }}">
-                        <div class="sort-option px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-600 cursor-pointer text-sm text-gray-700 dark:text-gray-300" data-value="salary_desc">Salary</div>
-                        <div class="sort-option px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-600 cursor-pointer text-sm text-gray-700 dark:text-gray-300 border-t border-gray-100 dark:border-gray-600" data-value="posted_on_desc">Last Posted</div>
-                    </div>
-                </div>
-            </div>
-
-
-            <fieldset class="space-y-2 md:col-span-2 lg:col-span-4">
-                <legend class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tags</legend>
-                <div class="flex flex-wrap gap-2" role="group" aria-label="Job category tags">
-                    {% for tag in available_tags %}
-                        <input type="checkbox" class="sr-only tag-checkbox" id="tag-{{ tag }}" name="tags" value="{{ tag }}"
-                        {% if tag in current_filters.tags %}checked{% endif %}
-                        aria-describedby="tag-help">
-                        <label for="tag-{{ tag }}" class="tag-label inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium cursor-pointer transition-all duration-200 hover:scale-105 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2
-                            {% if tag in current_filters.tags %}bg-primary text-white{% else %}bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600{% endif %}"
-                            role="button"
-                            tabindex="0">
-                            {{ tag }}
+                        <label class="mt-2.5 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
+                            <input type="checkbox" id="include_without_salary" name="include_without_salary" value="true" data-autosubmit
+                                   {% if current_filters.include_without_salary %}checked{% endif %}
+                                   class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 accent-primary">
+                            Include jobs without salary
                         </label>
-                    {% endfor %}
-                </div>
-                <div id="tag-help" class="text-xs text-gray-500">Select one or more tags to filter jobs</div>
-            </fieldset>
-
-            <div class="md:col-span-2 lg:col-span-4 flex justify-end">
-                <button type="submit"
-                        class="group relative px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-dark focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-200 hover:scale-105 hover:shadow-lg"
-                        onclick="this.classList.add('loading')"
-                        id="filter-submit-btn">
-                    <span class="group-[.loading]:opacity-0 transition-opacity duration-200">Apply Filters</span>
-                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-[.loading]:opacity-100 transition-opacity duration-200">
-                        <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
                     </div>
-                </button>
-            </div>
-        </form>
-    </section>
 
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {% if jobs %}
-            {% for job in jobs %}
-                <article class="group bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-xl hover:shadow-primary/5 dark:hover:shadow-primary/10 hover:-translate-y-2 hover:border-primary/20 dark:hover:border-primary/30 transition-all duration-300 ease-out flex flex-col relative overflow-hidden"
-                         onmouseenter="this.style.transform = 'translateY(-8px) scale(1.02)'"
-                         onmouseleave="this.style.transform = 'translateY(0) scale(1)'"
-                         style="transition: transform 0.3s ease-out, box-shadow 0.3s ease-out"
-                         role="button"
-                         data-job-id="{{ job.link }}">
-                    <!-- Subtle gradient overlay on hover -->
-                    <div class="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/1 group-hover:to-primary/3 transition-all duration-300 rounded-xl pointer-events-none"></div>
-
-                    <!-- Seen/Unseen toggle button -->
-                    <button class="seen-job-btn absolute top-2 right-2 w-8 h-8 rounded-full bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-center z-20 hover:scale-110 focus:ring-2 focus:ring-primary focus:ring-offset-1"
-                            data-job-id="{{ job.link }}"
-                            title="Mark as seen"
-                            aria-label="Mark job as seen"
-                            onclick="event.stopPropagation();">
-                        <!-- Eye icon (seen state) -->
-                        <svg class="seen-icon w-4 h-4 text-gray-400 dark:text-gray-500 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                        </svg>
-                        <!-- Eye slash icon (unseen state) -->
-                        <svg class="unseen-icon w-4 h-4 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
-                        </svg>
-                    </button>
-                    <!-- Header Section -->
-                    <div class="mb-4 relative z-10">
-                        <div class="flex justify-between mb-4">
-                            <a href="{{ job.link }}" class="job-title text-lg font-semibold text-primary group-hover:text-primary-dark line-clamp-2 min-h-[3.5rem] flex items-start flex-1 mr-3 transition-colors duration-200 cursor-pointer" target="_blank">
-                                {{ job.title }}
-                            </a>
-                            <span class="text-xs text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300 whitespace-nowrap self-start mt-2 transition-colors duration-200">{{ job.posted_on | naturaltime | capitalize}}</span>
+                    <fieldset>
+                        <legend class="{{ label_class }}">Work type</legend>
+                        <div class="grid grid-cols-2 p-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-sm font-medium">
+                            {% for value, text in [("true", "Remote"), ("false", "On-site")] %}
+                            <label class="relative">
+                                <input type="radio" name="is_remote" value="{{ value }}" class="peer sr-only" data-autosubmit
+                                       {% if current_filters.is_remote == (value == "true") %}checked{% endif %}>
+                                <span class="block text-center py-1.5 rounded-md cursor-pointer text-gray-600 dark:text-gray-400 peer-checked:bg-white dark:peer-checked:bg-gray-950 peer-checked:text-gray-900 dark:peer-checked:text-gray-100 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-primary">{{ text }}</span>
+                            </label>
+                            {% endfor %}
                         </div>
-                        {% if job.company_name %}
-                            <div class="flex items-center my-4 text-sm text-gray-600 dark:text-gray-400" style="pointer-events: auto !important; cursor: default !important; position: relative;" title="Company">
-                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="pointer-events: none !important; cursor: default !important;">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                                </svg>
-                                <span style="pointer-events: none !important; cursor: default !important;">{{ job.company_name }}</span>
+                    </fieldset>
+
+                    <div>
+                        <span class="{{ label_class }}" id="location-label">Location</span>
+                        <div class="location-dropdown relative">
+                            <button type="button" id="location-button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="location-label location-button"
+                                    class="location-button {{ field_class }} flex items-center justify-between text-left">
+                                <span class="location-text truncate">{{ location_label }}</span>
+                                <svg class="location-arrow w-4 h-4 shrink-0 text-gray-400 transition-transform" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+                            </button>
+                            <div id="location-options" class="location-options {{ menu_class }} max-h-72 overflow-y-auto">
+                                <input type="hidden" name="location" value="{{ current_filters.location or '' }}">
+                                <div class="sticky top-0 p-2 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
+                                    <input type="text" id="location-search" placeholder="Search countries…" aria-label="Search countries"
+                                           class="w-full h-8 px-2 rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+                                </div>
+                                <div role="listbox" aria-label="Location">
+                                    <div class="location-option {{ option_class }}" role="option" data-value="">Any location</div>
+                                    {% for country in countries %}
+                                    <div class="location-option {{ option_class }}{% if country.code == current_filters.location %} font-semibold text-primary{% endif %}" role="option" data-value="{{ country.code }}" data-search="{{ country.name|lower }}">{{ country.name }}</div>
+                                    {% endfor %}
+                                </div>
                             </div>
-                        {% endif %}
-                        {% if job.is_remote %}
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-700 cursor-default">
-                                <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                                Remote
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="posted_on" class="{{ label_class }}">Posted</label>
+                        <div class="relative">
+                        <select id="posted_on" name="posted_on" data-autosubmit class="{{ field_class }} appearance-none pr-8 cursor-pointer">
+                            <option value="">Any time</option>
+                            {% for option in posted_within_options %}
+                            <option value="{{ option.posted_on }}" {% if option == posted_option %}selected{% endif %}>{{ posted_label(option.days) }}</option>
+                            {% endfor %}
+                            {% if current_filters.posted_within_days is not none and not posted_option %}
+                            <option value="{{ request.args.posted_on }}" selected>Since {{ current_filters.posted_on.date().isoformat() }}</option>
+                            {% endif %}
+                        </select>
+                        <svg class="absolute right-3 top-3 w-4 h-4 text-gray-400 pointer-events-none" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+                        </div>
+                    </div>
+
+                    <fieldset>
+                        <legend class="{{ label_class }}">Tags</legend>
+                        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Job category tags">
+                            {% for tag in available_tags %}
+                            <span>
+                                <input type="checkbox" class="sr-only peer tag-checkbox" id="tag-{{ tag }}" name="tags" value="{{ tag }}"
+                                       {% if tag in current_filters.tags %}checked{% endif %}>
+                                <label for="tag-{{ tag }}"
+                                       class="tag-label inline-flex items-center h-7 px-2.5 rounded-full text-xs font-medium cursor-pointer select-none border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-gray-400 dark:hover:border-gray-500 peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-gray-900">{{ tag }}</label>
                             </span>
-                        {% endif %}
-                    </div>
-
-                    <!-- Description Section - Flexible Height -->
-                    <div class="block mb-4 relative z-10">
-                        <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed group-hover:text-gray-800 dark:group-hover:text-gray-200 transition-colors duration-200 min-h-[4rem] cursor-pointer" onclick="window.open('{{ job.link }}', '_blank')">{{ (job.description or "")|truncate(300) }}</p>
-                    </div>
-
-                    <!-- Footer Section - Always at Bottom -->
-                    <div class="mt-auto space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700 relative z-10">
-                        <!-- Job Source - Bottom Right -->
-                        <div class="flex justify-end">
-                            <span class="text-xs text-gray-400 dark:text-gray-500">Source: {{ job.portal_name }}</span>
+                            {% endfor %}
                         </div>
-                        {% if job.min_salary or job.max_salary %}
-                            <div class="flex items-center space-x-2">
-                                <p class="text-lg font-semibold text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-slate-100 transition-colors duration-200">
-                                   {{ job.salary_range }}
-                                </p>
-                            </div>
-                        {% endif %}
+                    </fieldset>
 
-                        <div class="flex flex-wrap gap-2">
-                            {% for tag in job.tags %}
-                                <a href="{{ url_for('get_jobs', tags=tag) }}"
-                                   class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 hover:bg-blue-200 hover:scale-105 transition-all duration-200 relative z-10"
-                                   onclick="event.stopPropagation()">{{ tag }}</a>
+                    <fieldset>
+                        <legend class="{{ label_class }}">Sources</legend>
+                        <div class="space-y-1.5 text-sm text-gray-700 dark:text-gray-300">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="portal-all" data-all-portals
+                                       {% if not current_filters.portals %}checked{% endif %}
+                                       class="h-4 w-4 rounded border-gray-300 dark:border-gray-600 accent-primary">
+                                All sources
+                            </label>
+                            {% for portal in available_portals %}
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="portal" value="{{ portal.name }}" class="portal-checkbox h-4 w-4 rounded border-gray-300 dark:border-gray-600 accent-primary" data-autosubmit
+                                       {% if portal.name in current_filters.portals %}checked{% endif %}>
+                                {{ portal.display_name }}
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    <div class="flex items-center gap-3 pt-1">
+                        <button type="submit" id="filter-submit-btn" onclick="this.classList.add('loading')"
+                                class="group relative flex-1 h-10 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                            <span class="group-[.loading]:opacity-0">Apply filters</span>
+                            <span class="absolute inset-0 flex items-center justify-center opacity-0 group-[.loading]:opacity-100" aria-hidden="true">
+                                <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                            </span>
+                        </button>
+                        <a href="{{ url_for('get_jobs') }}" class="h-10 inline-flex items-center px-3 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </aside>
+
+        <section aria-labelledby="results-heading">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <h2 id="results-heading" class="text-sm text-gray-600 dark:text-gray-400" aria-live="polite">
+                    <span class="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">{{ "{:,}".format(pagination.total_jobs) }}</span>
+                    {{ "remote" if current_filters.is_remote else "on-site" }} {{ "job" if pagination.total_jobs == 1 else "jobs" }}
+                </h2>
+                <div class="flex items-center gap-2">
+                    <span id="sort-label" class="text-sm text-gray-500 dark:text-gray-400">Sort by</span>
+                    <div class="sort-dropdown relative w-44">
+                        <button type="button" id="sort-button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sort-label sort-button"
+                                class="sort-button w-full h-9 px-3 flex items-center justify-between rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+                            <span class="sort-text">{{ sort_labels.get(current_filters.sort, "Newest posted") }}</span>
+                            <svg class="sort-arrow w-4 h-4 text-gray-400 transition-transform" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+                        </button>
+                        <div id="sort-options" class="sort-options {{ menu_class }} py-1" role="listbox" aria-label="Sort by">
+                            <input type="hidden" name="sort" form="filter-form" value="{{ current_filters.sort or '' }}">
+                            {% for value, text in sort_labels.items() %}
+                            <div class="sort-option {{ option_class }}{% if value == current_filters.sort %} font-semibold text-primary{% endif %}" role="option" aria-selected="{{ (value == current_filters.sort)|lower }}" data-value="{{ value }}">{{ text }}</div>
                             {% endfor %}
                         </div>
                     </div>
-                </article>
-            {% endfor %}
-        {% else %}
-            <div class="col-span-full text-center py-16">
-                <div class="max-w-md mx-auto">
-                    <div class="bg-gray-50 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
-                        <svg class="h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-900 mb-3">No jobs found</h3>
-                    <p class="text-gray-600 mb-6 leading-relaxed">We couldn't find any jobs matching your current filters. Try broadening your search criteria or check back later for new opportunities.</p>
-                    <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                        <button onclick="clearAllFilters()" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                            Clear All Filters
-                        </button>
-                        <button onclick="window.location.reload()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors focus:ring-2 focus:ring-gray-300 focus:ring-offset-2">
-                            Refresh Page
-                        </button>
-                    </div>
                 </div>
             </div>
-        {% endif %}
-    </section>
 
-    {% if pagination and pagination.total_pages > 1 %}
-    <div class="mt-12 flex justify-center">
+            <ul class="flex flex-wrap items-center gap-2 mb-5" aria-label="Active filters">
+                {% if not current_filters.is_remote %}
+                <li><a href="{{ filter_url(is_remote=None) }}" class="{{ chip_class }}" aria-label="Remove filter: on-site jobs">On-site {{ remove_icon() }}</a></li>
+                {% endif %}
+                {% if current_filters.min_salary %}
+                <li><a href="{{ filter_url(min_salary=0) }}" class="{{ chip_class }}" aria-label="Remove filter: minimum salary">${{ "{:,.0f}".format(current_filters.min_salary) }}+ {{ remove_icon() }}</a></li>
+                {% endif %}
+                {% if current_filters.include_without_salary %}
+                <li><a href="{{ filter_url(include_without_salary=None) }}" class="{{ chip_class }}" aria-label="Remove filter: include jobs without salary">Incl. no salary {{ remove_icon() }}</a></li>
+                {% endif %}
+                {% if current_filters.location %}
+                <li><a href="{{ filter_url(location=None) }}" class="{{ chip_class }}" aria-label="Remove filter: {{ location_label }}">{{ location_label }} {{ remove_icon() }}</a></li>
+                {% endif %}
+                {% if current_filters.posted_within_days is not none %}
+                <li><a href="{{ filter_url(posted_on=None) }}" class="{{ chip_class }}" aria-label="Remove filter: posted date">{% if posted_option %}{{ posted_label(posted_option.days) }}{% else %}Since {{ current_filters.posted_on.date().isoformat() }}{% endif %} {{ remove_icon() }}</a></li>
+                {% endif %}
+                {% for portal in available_portals if portal.name in current_filters.portals %}
+                <li><a href="{{ filter_url(portal=current_filters.portals|reject('equalto', portal.name)|list) }}" class="{{ chip_class }}" aria-label="Remove source: {{ portal.display_name }}">{{ portal.display_name }} {{ remove_icon() }}</a></li>
+                {% endfor %}
+                {% for tag in current_filters.tags %}
+                <li><a href="{{ filter_url(tags=current_filters.tags|reject('equalto', tag)|list) }}" class="{{ chip_class }}" aria-label="Remove tag: {{ tag }}">{{ tag }} {{ remove_icon() }}</a></li>
+                {% endfor %}
+            </ul>
 
-        <!-- Load More Button (for better UX) -->
-        {% if pagination.has_next %}
-        <button id="load-more-btn"
-                data-next-page="{{ pagination.page + 1 }}"
-                onclick="loadMoreJobs(this.getAttribute('data-next-page'))"
-                class="group relative px-8 py-3 bg-primary text-white font-medium rounded-lg hover:bg-primary-dark focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-200 hover:scale-105 hover:shadow-lg">
-            <span class="group-[.loading]:opacity-0 transition-opacity duration-200">Load More Jobs</span>
-            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-[.loading]:opacity-100 transition-opacity duration-200">
-                <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
+            {% if jobs %}
+            <div id="job-list" class="space-y-3">
+                {% for job in jobs %}
+                {% set is_new = job.posted_on >= new_since %}
+                <article class="job-card group relative rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 sm:p-5 hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-sm transition-[opacity,border-color,box-shadow] duration-200"
+                         data-job-id="{{ job.link }}">
+                    <div class="flex gap-4">
+                        <div class="hidden sm:grid shrink-0 place-items-center w-11 h-11 rounded-lg bg-gray-100 dark:bg-gray-800 text-base font-semibold text-gray-600 dark:text-gray-300" aria-hidden="true">
+                            {{ (job.company_name or job.title)[:1]|upper }}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <h3 class="text-base font-semibold leading-snug">
+                                        <a href="{{ job.link }}" target="_blank" rel="noopener"
+                                           class="job-title text-gray-900 dark:text-gray-100 group-hover:text-primary dark:group-hover:text-indigo-300 focus-visible:outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-primary">{{ job.title }}</a>
+                                    </h3>
+                                    <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-400 truncate">
+                                        {% if job.company_name %}<span class="font-medium text-gray-700 dark:text-gray-300">{{ job.company_name }}</span>{% endif %}
+                                        {% if job.company_name and job.portal_name %}<span class="text-gray-300 dark:text-gray-600" aria-hidden="true"> · </span>{% endif %}
+                                        {% if job.portal_name %}<span>via {{ job.portal_name }}</span>{% endif %}
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    {% if is_new %}<span class="hidden sm:inline-flex items-center h-5 px-1.5 rounded text-[11px] font-semibold uppercase tracking-wide bg-primary-light text-primary-dark dark:bg-primary/15 dark:text-indigo-300">New</span>{% endif %}
+                                    <time class="hidden sm:inline text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap" datetime="{{ job.posted_on.isoformat() }}Z">{{ job.posted_on|naturaltime|capitalize }}</time>
+                                    <button type="button" class="seen-job-btn relative z-10 grid place-items-center w-8 h-8 rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-primary"
+                                            data-job-id="{{ job.link }}" title="Mark as seen" aria-label="Mark job as seen">
+                                        <svg class="seen-icon w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                        <svg class="unseen-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <dl class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
+                                <div class="flex items-center gap-1.5">
+                                    <dt class="sr-only">Salary</dt>
+                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m3-9.5c-.5-1-1.6-1.5-3-1.5-1.9 0-3 1-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.2 2.2-3 2.2-1.5 0-2.6-.6-3.1-1.6"/></svg>
+                                    {% if job.salary_range %}
+                                    <dd class="font-semibold text-gray-900 dark:text-gray-100 tabular-nums">{{ job.salary_range }}</dd>
+                                    {% else %}
+                                    <dd class="text-gray-500 dark:text-gray-400">Salary not listed</dd>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <dt class="sr-only">Location</dt>
+                                    <svg class="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.1-7-11.5A7 7 0 0119 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                                    <dd class="text-gray-700 dark:text-gray-300 truncate">
+                                        {%- if job.is_remote %}Remote{% if job.locations %} · {% endif %}{% elif not job.locations %}On-site{% endif -%}
+                                        {%- if job.locations -%}
+                                            {{ job.locations[:2]|map("location_name")|join(", ") }}{% if job.locations|length > 2 %} <span class="text-gray-500 dark:text-gray-400" title="{{ job.locations[2:]|map('location_name')|join(', ') }}">+{{ job.locations|length - 2 }}</span>{% endif %}
+                                        {%- endif -%}
+                                    </dd>
+                                </div>
+                                <div class="flex items-center gap-1.5 sm:hidden">
+                                    <dt class="sr-only">Posted</dt>
+                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                                    <dd class="text-gray-700 dark:text-gray-300">{{ job.posted_on|naturaltime|capitalize }}{% if is_new %} <span class="ml-1 text-[11px] font-semibold uppercase tracking-wide text-primary dark:text-indigo-300">New</span>{% endif %}</dd>
+                                </div>
+                            </dl>
+
+                            {% if job.description %}
+                            <p class="mt-3 text-sm leading-relaxed text-gray-600 dark:text-gray-400 line-clamp-2">{{ job.description|truncate(300) }}</p>
+                            {% endif %}
+
+                            {% if job.tags %}
+                            <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Tags">
+                                {% for tag in job.tags %}
+                                <li><a href="{{ url_for('get_jobs', tags=tag) }}"
+                                       class="relative z-10 inline-flex items-center h-6 px-2 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-primary">{{ tag }}</a></li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
             </div>
-        </button>
-        {% endif %}
+            {% else %}
+            <div class="rounded-xl border border-dashed border-gray-300 dark:border-gray-700 px-6 py-16 text-center">
+                <div class="mx-auto mb-4 grid place-items-center w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800">
+                    <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <h3 class="text-base font-semibold">No jobs match these filters</h3>
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400 max-w-sm mx-auto">Try removing a filter or two. New jobs are added every few hours.</p>
+                <div class="mt-6 flex flex-wrap justify-center gap-2">
+                    {% if not current_filters.include_without_salary %}
+                    <a href="{{ filter_url(include_without_salary='true') }}" class="h-9 inline-flex items-center px-3 rounded-lg border border-gray-300 dark:border-gray-700 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800">Include jobs without salary</a>
+                    {% endif %}
+                    <a href="{{ url_for('get_jobs') }}" class="h-9 inline-flex items-center px-3 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark">Clear all filters</a>
+                </div>
+            </div>
+            {% endif %}
 
-        <!-- Hidden data for pagination state -->
-        <div data-has-next="{{ pagination.has_next|lower }}" data-current-page="{{ pagination.page if pagination else 1 }}" style="display: none;"></div>
-
+            {% if pagination and pagination.total_pages > 1 %}
+            <div class="mt-8 flex flex-col items-center gap-2">
+                {% if pagination.has_next %}
+                <button id="load-more-btn" type="button"
+                        data-next-page="{{ pagination.page + 1 }}"
+                        onclick="loadMoreJobs(this.getAttribute('data-next-page'))"
+                        class="group relative h-10 px-5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <span class="group-[.loading]:opacity-0">Load more jobs</span>
+                    <span class="absolute inset-0 flex items-center justify-center opacity-0 group-[.loading]:opacity-100" aria-hidden="true">
+                        <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                    </span>
+                </button>
+                {% endif %}
+                <div data-has-next="{{ pagination.has_next|lower }}" data-current-page="{{ pagination.page if pagination else 1 }}" hidden></div>
+            </div>
+            {% endif %}
+        </section>
     </div>
-    {% endif %}
-
-    <footer class="mt-16 bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-white text-center py-8 -mx-4 sm:-mx-6 lg:-mx-8">
-        <p class="text-gray-600 dark:text-gray-300">
-            ❤️ से बनाया गया हैं | गढ़वा, बस्ती से |
-            <a href="https://github.com/abhiabhi94/job-board" target="_blank" class="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300 transition-colors ml-2">
-                <i class="fab fa-github text-lg"></i>
-            </a>
-        </p>
-    </footer>
 {% endblock %}

@@ -72,40 +72,84 @@ describe('Main.js Tests', () => {
     });
   });
 
-  describe('Job Card Animations', () => {
-    test('should apply staggered animations to job cards', () => {
-      // Mock setTimeout to capture callbacks and execute them immediately
-      const setTimeoutCallbacks = [];
-      global.setTimeout = vi.fn((callback, delay) => {
-        setTimeoutCallbacks.push({ callback, delay });
-        callback(); // Execute immediately for testing
-        return 1;
-      });
-
+  describe('Filters Panel', () => {
+    test('should toggle the filters panel on small screens', () => {
       document.documentElement.innerHTML = `
         <html>
           <head></head>
           <body>
             <div id="theme-toggle">Toggle</div>
-            <article>Job Card 1</article>
-            <article>Job Card 2</article>
+            <button id="filters-toggle" aria-expanded="false">Filters</button>
+            <div id="filters-panel" class="hidden lg:block"></div>
           </body>
         </html>
       `;
 
       initializeMainJs();
 
-      // Verify setTimeout was called for staggered animation (at least 2 times for the 2 articles)
-      expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 0);   // First card
-      expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 100); // Second card
+      const toggle = document.getElementById('filters-toggle');
+      const panel = document.getElementById('filters-panel');
 
-      // Since we execute callbacks immediately, check final animation styles
-      const articles = document.querySelectorAll('article');
-      articles.forEach(card => {
-        expect(card.style.transition).toBe('opacity 0.6s ease-out, transform 0.6s ease-out');
-        expect(card.style.opacity).toBe('1');
-        expect(card.style.transform).toBe('translateY(0)');
+      toggle.click();
+      expect(panel.classList.contains('hidden')).toBe(false);
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+      toggle.click();
+      expect(panel.classList.contains('hidden')).toBe(true);
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    test('should clear portal checkboxes when "All sources" is ticked', () => {
+      document.documentElement.innerHTML = `
+        <html>
+          <head></head>
+          <body>
+            <div id="theme-toggle">Toggle</div>
+            <form id="filter-form">
+              <input type="checkbox" id="portal-all" data-all-portals>
+              <input type="checkbox" class="portal-checkbox" name="portal" value="remotive" checked>
+              <input type="checkbox" class="portal-checkbox" name="portal" value="linkedin" checked>
+            </form>
+          </body>
+        </html>
+      `;
+
+      const form = document.getElementById('filter-form');
+      form.submit = vi.fn();
+
+      initializeMainJs();
+
+      const allPortals = document.getElementById('portal-all');
+      allPortals.checked = false;
+      allPortals.dispatchEvent(new Event('change'));
+
+      expect(allPortals.checked).toBe(true);
+      document.querySelectorAll('.portal-checkbox').forEach(input => {
+        expect(input.checked).toBe(false);
       });
+      expect(form.submit).toHaveBeenCalled();
+    });
+
+    test('should submit the form when an autosubmit filter changes', () => {
+      document.documentElement.innerHTML = `
+        <html>
+          <head></head>
+          <body>
+            <div id="theme-toggle">Toggle</div>
+            <form id="filter-form">
+              <input type="radio" name="is_remote" value="" data-autosubmit>
+            </form>
+          </body>
+        </html>
+      `;
+
+      const form = document.getElementById('filter-form');
+      form.submit = vi.fn();
+
+      initializeMainJs();
+
+      document.querySelector('[data-autosubmit]').dispatchEvent(new Event('change'));
+      expect(form.submit).toHaveBeenCalled();
     });
   });
 
@@ -397,6 +441,7 @@ describe('Main.js Tests', () => {
       expect(clickEvent.stopPropagation).toHaveBeenCalled();
       expect(sortOptions.classList.contains('hidden')).toBe(false);
       expect(sortArrow.style.transform).toBe('rotate(180deg)');
+      expect(sortButton.getAttribute('aria-expanded')).toBe('true');
 
       // Test closing dropdown by clicking button again
       const clickEvent2 = new Event('click', { bubbles: true });
@@ -407,6 +452,7 @@ describe('Main.js Tests', () => {
 
       expect(sortOptions.classList.contains('hidden')).toBe(true);
       expect(sortArrow.style.transform).toBe('rotate(0deg)');
+      expect(sortButton.getAttribute('aria-expanded')).toBe('false');
     });
   });
 
@@ -422,7 +468,7 @@ describe('Main.js Tests', () => {
               <input type="text" name="search" value="test">
             </form>
             <button id="load-more-btn">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -479,7 +525,7 @@ describe('Main.js Tests', () => {
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
             <button id="load-more-btn">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -521,7 +567,7 @@ describe('Main.js Tests', () => {
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
             <button id="load-more-btn">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -644,6 +690,7 @@ describe('Main.js Tests', () => {
       expect(clickEvent.stopPropagation).toHaveBeenCalled();
       expect(locationOptions.classList.contains('hidden')).toBe(false);
       expect(locationArrow.style.transform).toBe('rotate(180deg)');
+      expect(locationButton.getAttribute('aria-expanded')).toBe('true');
 
       // Test closing dropdown by clicking button again
       const clickEvent2 = new Event('click', { bubbles: true });
@@ -653,6 +700,7 @@ describe('Main.js Tests', () => {
       locationButton.dispatchEvent(clickEvent2);
       expect(locationOptions.classList.contains('hidden')).toBe(true);
       expect(locationArrow.style.transform).toBe('rotate(0deg)');
+      expect(locationButton.getAttribute('aria-expanded')).toBe('false');
     });
 
     test('should handle location option selection', () => {
@@ -1317,10 +1365,8 @@ describe('Main.js Tests', () => {
       // Test marking as seen
       window.seenJobsAPI.updateJobVisualState(jobCard, true);
       expect(jobCard.classList.contains('job-seen')).toBe(true);
-      expect(jobCard.style.opacity).toBe('0.2');
+      expect(jobCard.style.opacity).toBe('0.55');
       expect(btn.style.opacity).toBe('0.6');
-      expect(jobCard.onmouseenter).toBe(null); // Hover disabled
-      expect(jobCard.onmouseleave).toBe(null); // Hover disabled
       expect(seenIcon.classList.contains('hidden')).toBe(false);
       expect(unseenIcon.classList.contains('hidden')).toBe(true);
       expect(btn.title).toBe('Mark as unseen');
@@ -1332,8 +1378,6 @@ describe('Main.js Tests', () => {
       expect(jobCard.style.opacity).toBe('');
       expect(btn.style.opacity).toBe('');
       expect(jobCard.classList.contains('job-seen-transform')).toBe(false); // Transform class removed
-      expect(typeof jobCard.onmouseenter).toBe('function'); // Hover restored
-      expect(typeof jobCard.onmouseleave).toBe('function'); // Hover restored
       expect(seenIcon.classList.contains('hidden')).toBe(true);
       expect(unseenIcon.classList.contains('hidden')).toBe(false);
       expect(btn.title).toBe('Mark as seen');
@@ -1486,7 +1530,7 @@ describe('Main.js Tests', () => {
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
             <button id="load-more-btn">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <div id="job-list">
               <article data-job-id="existing-job">
                 <button class="seen-job-btn">
                   <svg class="seen-icon hidden"></svg>
@@ -1545,7 +1589,7 @@ describe('Main.js Tests', () => {
       // Verify that the new job is marked as seen
       const newJob = document.querySelector('article[data-job-id="new-job"]');
       expect(newJob).toBeTruthy();
-      expect(newJob.style.opacity).toBe('0.2');
+      expect(newJob.style.opacity).toBe('0.55');
       expect(newJob.classList.contains('job-seen')).toBe(true);
 
       // Check that setTimeout was called for the seen jobs integration (1000ms delay)
@@ -1700,41 +1744,6 @@ describe('Main.js Tests', () => {
 
       // Console.error should have been called
       expect(global.console.error).toHaveBeenCalledWith('updateJobVisualState: jobCard is null');
-    });
-
-    test('should test hover effect functions when unmarking jobs as unseen', () => {
-      document.documentElement.innerHTML = `
-        <html>
-          <head></head>
-          <body>
-            <div id="theme-toggle">Toggle</div>
-            <article data-job-id="test-job" class="job-seen" style="opacity: 0.2;">
-              <button class="seen-job-btn" data-job-id="test-job">
-                <svg class="seen-icon"></svg>
-                <svg class="unseen-icon hidden"></svg>
-              </button>
-            </article>
-          </body>
-        </html>
-      `;
-
-      initializeMainJs();
-
-      const jobCard = document.querySelector('article[data-job-id="test-job"]');
-
-      // Mark as unseen to restore hover effects
-      window.seenJobsAPI.updateJobVisualState(jobCard, false);
-
-      // Test that hover functions were restored and work
-      expect(typeof jobCard.onmouseenter).toBe('function');
-      expect(typeof jobCard.onmouseleave).toBe('function');
-
-      // Test the hover functions
-      jobCard.onmouseenter();
-      expect(jobCard.style.transform).toBe('translateY(-8px) scale(1.02)');
-
-      jobCard.onmouseleave();
-      expect(jobCard.style.transform).toBe('translateY(0) scale(1)');
     });
 
     test('should use CSS class for transform instead of inline styles', () => {
@@ -1897,7 +1906,7 @@ describe('Main.js Tests', () => {
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
             <button id="load-more-btn">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <div id="job-list">
               <article data-job-id="existing-job">
                 <button class="seen-job-btn">
                   <svg class="seen-icon hidden"></svg>
@@ -1972,7 +1981,7 @@ describe('Main.js Tests', () => {
             <div id="theme-toggle">Toggle</div>
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -2039,7 +2048,7 @@ describe('Main.js Tests', () => {
             <div id="theme-toggle">Toggle</div>
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -2095,7 +2104,7 @@ describe('Main.js Tests', () => {
       // Verify the job was marked as seen (visual state)
       const jobCard = document.querySelector('article[data-job-id="infinite-job"]');
       expect(jobCard.classList.contains('job-seen')).toBe(true);
-      expect(jobCard.style.opacity).toBe('0.2');
+      expect(jobCard.style.opacity).toBe('0.55');
 
       // Verify event listener was added
       expect(btn.hasAttribute('data-listener-added')).toBe(true);
@@ -2113,7 +2122,7 @@ describe('Main.js Tests', () => {
             <div id="theme-toggle">Toggle</div>
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -2189,7 +2198,7 @@ describe('Main.js Tests', () => {
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
             <button id="load-more-btn">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -2264,7 +2273,7 @@ describe('Main.js Tests', () => {
             <div id="theme-toggle">Toggle</div>
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            <div id="job-list">
               <article data-job-id="existing-job">
                 <button class="seen-job-btn" data-job-id="existing-job">
                   <svg class="seen-icon hidden"></svg>
@@ -2342,7 +2351,7 @@ describe('Main.js Tests', () => {
             <div data-current-page="1"></div>
             <form id="filter-form"></form>
             <button id="load-more-btn">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -2440,7 +2449,7 @@ describe('Main.js Tests', () => {
               <input type="checkbox" name="tags" value="python" checked>
             </form>
             <button id="load-more-btn">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -2468,7 +2477,7 @@ describe('Main.js Tests', () => {
               <!-- Form without action attribute -->
             </form>
             <button id="load-more-btn">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;
@@ -2499,7 +2508,7 @@ describe('Main.js Tests', () => {
             <div data-current-page="2"></div>
             <form id="filter-form"></form>
             <button id="load-more-btn" style="display: block;">Load More</button>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="job-list"></div>
           </body>
         </html>
       `;

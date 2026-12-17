@@ -1,7 +1,10 @@
+import functools
 import math
 from datetime import datetime
 from datetime import timedelta
+from datetime import UTC
 from decimal import Decimal
+from decimal import InvalidOperation
 from enum import StrEnum
 
 import humanize
@@ -16,6 +19,7 @@ from flask import url_for
 
 from job_board import config
 from job_board.models import Job
+from job_board.portals import PORTALS
 from job_board.query import count_jobs
 from job_board.query import filter_jobs
 from job_board.status import get_status
@@ -23,6 +27,18 @@ from job_board.utils import utcnow_naive
 
 app = Flask(__name__)
 app.jinja_env.filters["naturaltime"] = humanize.naturaltime
+
+
+@functools.cache
+def location_name(code: str) -> str:
+    if country := pycountry.countries.get(alpha_2=code):
+        return getattr(country, "common_name", country.name)
+    if subdivision := pycountry.subdivisions.get(code=code):
+        return f"{subdivision.name}, {subdivision.country_code}"
+    return code
+
+
+app.jinja_env.filters["location_name"] = location_name
 
 
 API_PER_PAGE = 50
@@ -42,6 +58,43 @@ AVAILABLE_TAGS = [
     "rust",
     "golang",
 ]
+
+
+# Choices for the "Posted within" filter, in days.
+POSTED_WITHIN_DAYS = (1, 3, 7, 30)
+
+
+def parse_decimal(value: str) -> Decimal:
+    # an empty or malformed field falls back to the default instead of a 500.
+    try:
+        number = Decimal(value)
+    except InvalidOperation as exc:
+        raise ValueError(value) from exc
+    if not number.is_finite() or number < 0:
+        raise ValueError(value)
+    return number
+
+
+def parse_datetime(value: str) -> datetime:
+    # stored datetimes are naive UTC, so convert any offset to that.
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo:
+        try:
+            parsed = parsed.astimezone(UTC).replace(tzinfo=None)
+        except OverflowError as exc:
+            raise ValueError(value) from exc
+    return parsed
+
+
+def parse_bool(value: str) -> bool:
+    # bool("false") is True, so read the value instead of its truthiness;
+    # anything unrecognised falls back to the default.
+    match value.strip().lower():
+        case "true" | "1" | "on" | "yes":
+            return True
+        case "false" | "0" | "off" | "no" | "":
+            return False
+    raise ValueError(value)
 
 
 class SortOption(StrEnum):
@@ -80,15 +133,24 @@ def status():
 @app.route("/.json")
 @app.route("/")
 def get_jobs():
-    min_salary = request.args.get("min_salary", type=Decimal, default=Decimal("20000"))
-    include_without_salary = request.args.get(
-        "include_without_salary", type=bool, default=False
+    min_salary = request.args.get(
+        "min_salary", type=parse_decimal, default=Decimal("20000")
     )
-    posted_on = request.args.get("posted_on", type=datetime)
-    if not posted_on:
+    include_without_salary = request.args.get(
+        "include_without_salary", type=parse_bool, default=False
+    )
+    posted_on = request.args.get("posted_on", type=parse_datetime)
+    posted_within_days = None
+    if posted_on:
+        # whole days, so a shared "last 7 days" link still matches hours later
+        posted_within_days = round((utcnow_naive() - posted_on) / timedelta(days=1))
+    else:
         posted_on = utcnow_naive() - timedelta(days=config.JOB_AGE_LIMIT_DAYS)
     tags = request.args.getlist("tags", type=str)
-    is_remote = request.args.get("is_remote", type=bool, default=True)
+    is_remote = request.args.get("is_remote", type=parse_bool, default=True)
+    portals = request.args.getlist("portal", type=str)
+    if any(portal not in PORTALS for portal in portals):
+        abort(400, "Invalid portal")
     location_code = request.args.get("location", type=str)
     if location_code:
         location_code = location_code.upper()
@@ -132,6 +194,7 @@ def get_jobs():
         limit=per_page,
         order_by=order_by,
         location_code=location_code,
+        portals=portals,
     )
     total_jobs = count_jobs(
         min_salary=min_salary,
@@ -140,6 +203,7 @@ def get_jobs():
         tags=tags,
         is_remote=is_remote,
         location_code=location_code,
+        portals=portals,
     )
     total_pages = math.ceil(total_jobs / per_page)
     page = max(1, min(page, total_pages))
@@ -182,8 +246,23 @@ def get_jobs():
 
         if tags := request.args.getlist("tags"):
             url_args["tags"] = tags
+        if portals:
+            url_args["portal"] = portals
 
         return url_for("get_jobs", **url_args)
+
+    def get_filter_url(**overrides):
+        """URL of the current search with some filters changed; None drops one."""
+        url_args = request.args.to_dict(flat=False)
+        url_args.pop("page", None)
+        for key, value in overrides.items():
+            if value is None:
+                url_args.pop(key, None)
+            else:
+                url_args[key] = value
+        return url_for("get_jobs", **url_args)
+
+    now = utcnow_naive().replace(minute=0, second=0, microsecond=0)
 
     return render_template(
         "jobs/index.html",
@@ -200,7 +279,22 @@ def get_jobs():
             "posted_on": posted_on,
             "sort": sort,
             "location": location_code,
+            "posted_within_days": posted_within_days,
+            "portals": portals,
         },
+        available_portals=[
+            {"name": name, "display_name": portal.display_name}
+            for name, portal in PORTALS.items()
+        ],
+        posted_within_options=[
+            {
+                "days": days,
+                "posted_on": (now - timedelta(days=days)).isoformat(timespec="minutes"),
+            }
+            for days in POSTED_WITHIN_DAYS
+        ],
+        filter_url=get_filter_url,
+        new_since=utcnow_naive() - timedelta(days=1),
         countries=[{"code": c.alpha_2, "name": c.name} for c in pycountry.countries],
         pagination={
             "page": page,

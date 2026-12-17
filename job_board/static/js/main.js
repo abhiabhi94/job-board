@@ -14,16 +14,33 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Add staggered animation to job cards
-    const jobCards = document.querySelectorAll('article');
-    jobCards.forEach((card, index) => {
-        card.style.opacity = '0';
-        card.style.transform = 'translateY(20px)';
-        setTimeout(() => {
-            card.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
-            card.style.opacity = '1';
-            card.style.transform = 'translateY(0)';
-        }, index * 100);
+    // Show/hide the filters panel on small screens
+    const filtersToggle = document.getElementById('filters-toggle');
+    const filtersPanel = document.getElementById('filters-panel');
+    if (filtersToggle && filtersPanel) {
+        filtersToggle.addEventListener('click', function () {
+            const isOpen = !filtersPanel.classList.toggle('hidden');
+            filtersToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+    }
+
+    // "All sources" clears the portal checkboxes; it can't be unticked by itself
+    const allPortals = document.querySelector('[data-all-portals]');
+    if (allPortals) {
+        allPortals.addEventListener('change', function () {
+            allPortals.checked = true;
+            allPortals.form?.querySelectorAll('.portal-checkbox').forEach(input => {
+                input.checked = false;
+            });
+            allPortals.form?.submit();
+        });
+    }
+
+    // Filters that apply as soon as they change (checkboxes, radios, selects)
+    document.querySelectorAll('[data-autosubmit]').forEach(input => {
+        input.addEventListener('change', function () {
+            input.form?.submit();
+        });
     });
 
     // Add keyboard navigation for tag labels
@@ -94,6 +111,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (locationButton && locationOptions) {
         function closeLocationDropdown() {
             locationOptions.classList.add('hidden');
+            locationButton.setAttribute('aria-expanded', 'false');
             if (locationArrow) {
                 locationArrow.style.transform = 'rotate(0deg)';
             }
@@ -101,6 +119,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function openLocationDropdown() {
             locationOptions.classList.remove('hidden');
+            locationButton.setAttribute('aria-expanded', 'true');
             if (locationArrow) {
                 locationArrow.style.transform = 'rotate(180deg)';
             }
@@ -195,6 +214,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function closeDropdown() {
         sortOptions.classList.add('hidden');
+        sortButton.setAttribute('aria-expanded', 'false');
         if (sortArrow) {
             sortArrow.style.transform = 'rotate(0deg)';
         }
@@ -202,6 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function openDropdown() {
         sortOptions.classList.remove('hidden');
+        sortButton.setAttribute('aria-expanded', 'true');
         if (sortArrow) {
             sortArrow.style.transform = 'rotate(180deg)';
         }
@@ -297,20 +318,18 @@ document.addEventListener('DOMContentLoaded', function () {
             const doc = parser.parseFromString(html, 'text/html');
             const newJobCards = doc.querySelectorAll('article[data-job-id]');
 
-            // Get the job grid container
-            const jobGrid = document.querySelector('.grid.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-3');
+            // Get the job list container
+            const jobList = document.getElementById('job-list');
 
-            // Add new job cards with animation
+            // Add new job cards with a short fade-in
             newJobCards.forEach((card, index) => {
                 card.style.opacity = '0';
-                card.style.transform = 'translateY(20px)';
-                jobGrid.appendChild(card);
+                jobList.appendChild(card);
 
                 setTimeout(() => {
-                    card.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+                    card.style.transition = 'opacity 0.3s ease-out';
                     card.style.opacity = '1';
-                    card.style.transform = 'translateY(0)';
-                }, index * 100);
+                }, index * 30);
             });
 
             // Initialize seen jobs functionality for newly loaded cards
@@ -487,14 +506,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (isSeen) {
             jobCard.classList.add('job-seen');
 
-            // Apply seen styles and disable hover effects
-            jobCard.style.opacity = '0.2';
-            jobCard.style.filter = 'brightness(0.8)';
-            jobCard.style.pointerEvents = 'auto'; // Keep clickable
-
-            // Disable hover effects by removing/overriding hover handlers
-            jobCard.onmouseenter = null;
-            jobCard.onmouseleave = null;
+            // Dim seen jobs but keep them readable and clickable
+            jobCard.style.opacity = '0.55';
             // Use CSS class for transform to avoid overriding existing transforms
             jobCard.classList.add('job-seen-transform');
 
@@ -515,13 +528,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Restore normal styles
             jobCard.style.opacity = '';
-            jobCard.style.filter = '';
             // Remove transform class instead of resetting inline style
             jobCard.classList.remove('job-seen-transform');
-
-            // Restore hover effects
-            jobCard.onmouseenter = function() { this.style.transform = 'translateY(-8px) scale(1.02)'; };
-            jobCard.onmouseleave = function() { this.style.transform = 'translateY(0) scale(1)'; };
 
             // Update button state
             const btn = jobCard.querySelector('.seen-job-btn');
