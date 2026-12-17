@@ -178,6 +178,11 @@ def test_status_page(client, db_session):
     assert "HTTPStatusError" in html
     assert "secret detail" not in html
     assert "query=event123" in html
+    assert '<time datetime="' in html
+    assert 'data-format="relative"' in html
+    assert '<data value="0" data-format="compact">0</data>' in html
+    assert f'{{"count": 0, "date": "{now.date().isoformat()}"}}' in html
+    assert "js/status.js" in html
 
 
 def test_status_json(client, db_session):

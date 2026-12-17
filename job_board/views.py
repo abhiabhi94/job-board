@@ -62,10 +62,13 @@ def status():
     if request.url_rule.rule == "/status.json":
         response = jsonify(data)
     else:
-        max_daily = max(day["count"] for day in data["daily_new_jobs"])
+        chart_days = [
+            {"date": day["date"].isoformat(), "count": day["count"]}
+            for day in data["daily_new_jobs"]
+        ]
         response = make_response(
             render_template(
-                "status.html", status=data, max_daily=max_daily, ENV=config.ENV
+                "status.html", status=data, chart_days=chart_days, ENV=config.ENV
             )
         )
     # The page is public, so let browsers and proxies reuse it for a minute.

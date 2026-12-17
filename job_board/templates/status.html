@@ -14,17 +14,28 @@
     "never_run": ("Never run", "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300"),
 } %}
 
+{% macro number(value, format="number") -%}
+<data value="{{ value }}" data-format="{{ format }}">{{ "{:,}".format(value) }}</data>
+{%- endmacro %}
+{% macro ago(value) -%}
+{% if value %}<time datetime="{{ value.isoformat() }}Z" data-format="relative">{{ value|naturaltime }}</time>{% else %}—{% endif %}
+{%- endmacro %}
+
 <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8" aria-label="Summary">
-    {% for label, value in [
-        ("Active jobs", status.total_jobs),
-        ("New in last 24h", status.new_jobs_24h),
-        ("Healthy portals", status.healthy_portals ~ " / " ~ status.portals|length),
-    ] %}
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-        <p class="text-sm text-gray-500 dark:text-gray-400">{{ label }}</p>
-        <p class="text-3xl font-semibold text-gray-900 dark:text-gray-100 mt-1">{{ value }}</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Active jobs</p>
+        <p class="text-3xl font-semibold text-gray-900 dark:text-gray-100 mt-1">{{ number(status.total_jobs, "compact") }}</p>
     </div>
-    {% endfor %}
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+        <p class="text-sm text-gray-500 dark:text-gray-400">New in last 24 hours</p>
+        <p class="text-3xl font-semibold text-gray-900 dark:text-gray-100 mt-1">{{ number(status.new_jobs_24h, "compact") }}</p>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+        <p class="text-sm text-gray-500 dark:text-gray-400">Healthy portals</p>
+        <p class="text-3xl font-semibold text-gray-900 dark:text-gray-100 mt-1">
+            {{ number(status.healthy_portals) }}<span class="text-lg font-normal text-gray-500 dark:text-gray-400"> / {{ number(status.portals|length) }}</span>
+        </p>
+    </div>
 </section>
 
 <section class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 mb-8 overflow-x-auto">
@@ -46,11 +57,11 @@
             {% set label, classes = health_styles[portal.health] %}
             <tr class="border-b last:border-0 border-gray-100 dark:border-gray-700">
                 <td class="px-5 py-3 font-medium">{{ portal.display_name }}</td>
-                <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium {{ classes }}">{{ label }}</span></td>
-                <td class="px-5 py-3">{{ portal.last_run_at|naturaltime if portal.last_run_at else "—" }}</td>
-                <td class="px-5 py-3">{{ portal.last_success_at|naturaltime if portal.last_success_at else "—" }}</td>
-                <td class="px-5 py-3 text-right">{{ portal.new_jobs if portal.new_jobs is not none else "—" }}</td>
-                <td class="px-5 py-3 text-right">{{ portal.active_jobs }}</td>
+                <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap {{ classes }}">{{ label }}</span></td>
+                <td class="px-5 py-3 whitespace-nowrap">{{ ago(portal.last_run_at) }}</td>
+                <td class="px-5 py-3 whitespace-nowrap">{{ ago(portal.last_success_at) }}</td>
+                <td class="px-5 py-3 text-right tabular-nums">{{ number(portal.new_jobs) if portal.new_jobs is not none else "—" }}</td>
+                <td class="px-5 py-3 text-right tabular-nums">{{ number(portal.active_jobs) }}</td>
                 <td class="px-5 py-3">
                     {% if portal.error_type %}
                     <code class="text-xs">{{ portal.error_type }}</code>
@@ -66,17 +77,32 @@
 </section>
 
 <section class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-    <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">New jobs per day</h2>
-    <div class="flex items-end gap-2 h-40" role="img" aria-label="New jobs per day for the last {{ status.daily_new_jobs|length }} days">
-        {% for day in status.daily_new_jobs %}
-        <div class="flex-1 flex flex-col items-center justify-end h-full" title="{{ day.date }}: {{ day.count }} jobs">
-            <span class="text-xs text-gray-500 dark:text-gray-400 mb-1">{{ day.count }}</span>
-            <div class="w-full flex-1 flex items-end">
-                <div class="w-full bg-primary rounded-t" style="height: {{ (day.count / max_daily * 100) if max_daily else 0 }}%"></div>
-            </div>
-            <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">{{ day.date.strftime("%d %b") }}</span>
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
+        <div>
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">New jobs per day</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Last {{ status.daily_new_jobs|length }} days, by UTC day. Today is still in progress.</p>
         </div>
-        {% endfor %}
     </div>
+    <div data-chart="daily-new-jobs" role="group" aria-label="New jobs per day for the last {{ status.daily_new_jobs|length }} days"></div>
+    <script type="application/json" id="daily-new-jobs-data">
+        {{ chart_days|tojson }}
+    </script>
+    <details class="mt-6 text-sm">
+        <summary class="cursor-pointer text-primary hover:underline w-fit">Show as table</summary>
+        <table class="mt-3 w-full max-w-sm">
+            <thead class="text-left text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+                <tr><th class="py-2 font-medium">Date (UTC)</th><th class="py-2 font-medium text-right">New jobs</th></tr>
+            </thead>
+            <tbody class="text-gray-800 dark:text-gray-200">
+                {% for day in status.daily_new_jobs|reverse %}
+                <tr class="border-b last:border-0 border-gray-100 dark:border-gray-700">
+                    <td class="py-1.5">{{ day.date.isoformat() }}</td>
+                    <td class="py-1.5 text-right tabular-nums">{{ number(day.count) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </details>
 </section>
+<script type="module" src="{{ url_for('static', filename='js/status.js') }}"></script>
 {% endblock %}

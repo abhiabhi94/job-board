@@ -9,7 +9,7 @@ export default defineConfig({
     watch: false,  // Disable watch mode to avoid file watcher issues
     coverage: {
       provider: 'istanbul',  // Switch from v8 to istanbul for better performance
-      include: ['job_board/static/js/main.mjs'],
+      include: ['job_board/static/js/main.mjs', 'job_board/static/js/status.js'],
       exclude: ['node_modules/**', 'tests/**', 'venv/**', '*.config.*'],
       reporter: ['text', 'lcov'],  // Add lcov for CI/Codecov
       all: false,
