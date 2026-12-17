@@ -23,6 +23,34 @@ can be found in [`job_board/config.py`](./job_board/config.py) file.
 The API endpoint is `/.json`.
 All filters that are available on the UI are also available on the JSON.
 
+### Use it from an AI assistant
+The job board is also a remote [MCP](https://modelcontextprotocol.io) server
+(Streamable HTTP, no sign-in), so you can search jobs from any MCP client:
+Claude, ChatGPT, Cursor, VS Code, Gemini CLI and others. The site's
+[Use with AI assistants](https://job-board.xyz/connect) page has the same setup
+steps with copy buttons:
+
+```
+https://job-board.xyz/mcp
+```
+
+- **claude.ai / Claude Desktop**: Settings → Connectors → Add custom connector,
+  give it a name (e.g. "Job Board") and the URL above. No sign-in is needed.
+  Then turn it on in a chat from the tools menu.
+- **Claude Code**: `claude mcp add --transport http job-board https://job-board.xyz/mcp`
+- **Other apps**: add the URL as a remote MCP server in the app's MCP or
+  connector settings. JSON configs usually look like
+  `{"mcpServers": {"job-board": {"url": "https://job-board.xyz/mcp"}}}`, but
+  the key names vary by app.
+
+Then ask your assistant things like *"Find remote Python backend jobs paying over $150k
+posted this week"*. The tools are read-only:
+
+- `search_jobs`: keyword, tags, portals, minimum salary, remote, country,
+  posted within N days, sort and pagination; returns compact results with links.
+- `get_job`: one job's full description, by id or link.
+- `list_tags`: the most common tags, to filter `search_jobs` by.
+
 ### CLI
 - Most options should be available using the `--help` flag.
 

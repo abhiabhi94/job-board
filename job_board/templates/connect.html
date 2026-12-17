@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+
+{% block title %}Use with AI assistants · Tech Job Board{% endblock %}
+
+{# Long values wrap instead of scrolling, so commands stay readable on phones. #}
+{% macro copy_field(id, value, label, block=false) -%}
+<div class="flex items-start gap-2">
+    {% if block %}
+    <pre id="{{ id }}" class="flex-1 min-w-0 whitespace-pre-wrap break-all rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-3 py-2 font-mono text-sm text-gray-900 dark:text-gray-100">{{ value }}</pre>
+    {% else %}
+    <code id="{{ id }}" class="flex-1 min-w-0 break-all rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-3 py-2 font-mono text-sm text-gray-900 dark:text-gray-100">{{ value }}</code>
+    {% endif %}
+    <button type="button" data-copy-target="{{ id }}"
+            class="shrink-0 inline-flex items-center h-9 px-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-primary"
+            aria-label="{{ label }}">Copy</button>
+</div>
+{%- endmacro %}
+
+{% set card = "bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 sm:p-6" %}
+{% set heading = "text-lg font-semibold text-gray-900 dark:text-gray-100" %}
+{% set link = "text-primary dark:text-indigo-300 hover:underline" %}
+
+{% block content %}
+<div class="max-w-3xl">
+    <div class="mb-6 sm:mb-8">
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Use with AI assistants</h1>
+        <p class="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">Connect the job board to your AI assistant, then ask it to find jobs for you in plain words. It searches the same listings as this site.</p>
+    </div>
+
+    <section class="{{ card }} mb-6" aria-labelledby="url-heading">
+        <h2 id="url-heading" class="{{ heading }}">Server URL</h2>
+        <p class="mt-1 mb-3 text-sm text-gray-600 dark:text-gray-400">This is a remote <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener" class="{{ link }}">MCP</a> server. It works with any app that supports remote MCP servers over Streamable HTTP. No account or sign-in needed.</p>
+        {{ copy_field("mcp-url", mcp_url, "Copy server URL") }}
+    </section>
+
+    <section class="{{ card }} mb-6" aria-labelledby="claude-heading">
+        <h2 id="claude-heading" class="{{ heading }}">Claude (web and Desktop)</h2>
+        <ol class="mt-3 space-y-2 list-decimal list-inside text-sm text-gray-700 dark:text-gray-300">
+            <li>Open <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener" class="{{ link }}">Settings → Connectors</a>.</li>
+            <li>Click <strong>Add custom connector</strong>.</li>
+            <li>Name it <strong>Job Board</strong>, paste the server URL above, and click <strong>Add</strong>. There's nothing to sign in to.</li>
+            <li>In a chat, open the tools menu and check that <strong>Job Board</strong> is turned on.</li>
+        </ol>
+        <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">On a Team or Enterprise plan, an owner may need to allow custom connectors first.</p>
+    </section>
+
+    <section class="{{ card }} mb-6" aria-labelledby="claude-code-heading">
+        <h2 id="claude-code-heading" class="{{ heading }}">Claude Code</h2>
+        <p class="mt-1 mb-3 text-sm text-gray-600 dark:text-gray-400">Run this in a terminal:</p>
+        {{ copy_field("claude-code-command", "claude mcp add --transport http job-board " ~ mcp_url, "Copy Claude Code command") }}
+    </section>
+
+    <section class="{{ card }} mb-6" aria-labelledby="other-heading">
+        <h2 id="other-heading" class="{{ heading }}">Other apps</h2>
+        <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">ChatGPT, Cursor, VS Code, Gemini CLI and other MCP clients: add the server URL as a remote MCP server in the app's MCP or connector settings. Apps that use a JSON config file usually take something like this:</p>
+        <div class="mt-3">
+            {{ copy_field("mcp-json", '{\n  "mcpServers": {\n    "job-board": {\n      "url": "' ~ mcp_url ~ '"\n    }\n  }\n}', "Copy JSON config", block=true) }}
+        </div>
+        <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">The exact key names vary by app (some use <code class="font-mono">servers</code> or <code class="font-mono">serverUrl</code>), so check its docs.</p>
+    </section>
+
+    <section class="{{ card }} mb-6" aria-labelledby="examples-heading">
+        <h2 id="examples-heading" class="{{ heading }}">Things to ask your assistant</h2>
+        <ul class="mt-3 space-y-2 text-sm text-gray-700 dark:text-gray-300">
+            <li>“Find remote Python backend jobs paying over $150k, posted this week.”</li>
+            <li>“Any React jobs open to people in India? Show the salary for each.”</li>
+            <li>“What are the newest jobs from Work At A Startup?”</li>
+            <li>“Tell me more about the second job, and give me the link.”</li>
+        </ul>
+    </section>
+
+    <section class="{{ card }}" aria-labelledby="tools-heading">
+        <h2 id="tools-heading" class="{{ heading }}">Tools the server offers</h2>
+        <dl class="mt-3 space-y-3 text-sm">
+            <div>
+                <dt class="font-mono font-medium text-gray-900 dark:text-gray-100">search_jobs</dt>
+                <dd class="text-gray-600 dark:text-gray-400">Search by keyword, tags, portal, minimum salary, remote, country and how recently the job was posted.</dd>
+            </div>
+            <div>
+                <dt class="font-mono font-medium text-gray-900 dark:text-gray-100">get_job</dt>
+                <dd class="text-gray-600 dark:text-gray-400">Read one job's full description.</dd>
+            </div>
+            <div>
+                <dt class="font-mono font-medium text-gray-900 dark:text-gray-100">list_tags</dt>
+                <dd class="text-gray-600 dark:text-gray-400">See the most common skills and roles, to search by.</dd>
+            </div>
+        </dl>
+        <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">The server is read-only: your assistant can look up jobs but can't change anything. Listings come from other sites, so check the details before you apply.</p>
+    </section>
+</div>
+<script type="module" src="{{ url_for('static', filename='js/connect.js') }}"></script>
+{% endblock %}

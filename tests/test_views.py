@@ -604,3 +604,23 @@ def test_get_jobs_api(db_session, client):
 
     job_titles = {job["title"] for job in data["jobs"]}
     assert {job1.title, job2.title} == job_titles
+
+
+def test_connect(client, captured_templates):
+    response = client.get("/connect")
+
+    assert response.status_code == 200
+    template, context = captured_templates[0]
+    assert template.name == "connect.html"
+    assert context["mcp_url"] == "http://localhost/mcp"
+    assert b"claude mcp add --transport http job-board http://localhost/mcp" in (
+        response.data
+    )
+    assert b"&#34;url&#34;: &#34;http://localhost/mcp&#34;" in response.data
+
+
+def test_connect_uses_https_behind_proxy(client, captured_templates):
+    client.get("/connect", headers={"X-Forwarded-Proto": "https"})
+
+    _, context = captured_templates[0]
+    assert context["mcp_url"] == "https://localhost/mcp"
