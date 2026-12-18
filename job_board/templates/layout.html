@@ -53,10 +53,7 @@
                 <span class="font-semibold tracking-tight">Tech Job Board</span>
             </a>
             <nav class="flex items-center gap-1 sm:gap-2" aria-label="Main">
-                {% block header_nav %}
-                <a href="{{ url_for('status') }}" class="hidden sm:inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-primary">Status</a>
-                <a href="{{ url_for('early_access') }}" class="inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-white bg-primary hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Get matched</a>
-                {% endblock %}
+                <a href="{{ url_for('status') }}" class="inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-primary">Status</a>
                 <button id="theme-toggle" type="button"
                         class="p-2 rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-primary"
                         aria-label="Toggle dark mode">
