@@ -23,6 +23,27 @@ can be found in [`job_board/config.py`](./job_board/config.py) file.
 The API endpoint is `/.json`.
 All filters that are available on the UI are also available on the JSON.
 
+### Use it from Claude
+The job board is also a remote [MCP](https://modelcontextprotocol.io) server,
+so you can search jobs from Claude (claude.ai, Claude Desktop, Claude Code):
+
+```
+https://job-board.xyz/mcp
+```
+
+- **claude.ai / Claude Desktop**: Settings → Connectors → Add custom connector,
+  give it a name (e.g. "Job Board") and the URL above. No sign-in is needed.
+  Then turn it on in a chat from the tools menu.
+- **Claude Code**: `claude mcp add --transport http job-board https://job-board.xyz/mcp`
+
+Then ask things like *"Find remote Python backend jobs paying over $150k
+posted this week"*. The tools are read-only:
+
+- `search_jobs`: keyword, tags, portals, minimum salary, remote, country,
+  posted within N days, sort and pagination; returns compact results with links.
+- `get_job`: one job's full description, by id or link.
+- `list_tags`: the most common tags, to filter `search_jobs` by.
+
 ### CLI
 - Most options should be available using the `--help` flag.
 

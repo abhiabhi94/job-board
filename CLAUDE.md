@@ -191,8 +191,9 @@ Single-file Flask app (`job_board/views.py`) with these routes:
 - `/`: HTML job board with pagination and filtering
 - `/.json`: JSON API with same filters
 - `/status`, `/status.json`: public health page (`job_board/status.py`). Every portal fetch records a `PortalRun` (status, new jobs, error, Sentry event id); the page shows only the exception type and links to Sentry
+- `/mcp`: remote MCP server for Claude custom connectors (`job_board/mcp_server.py`, a blueprint). Stateless Streamable HTTP with plain JSON responses (no SSE, no sessions), so it runs in the same gunicorn process. Tools: `search_jobs`, `get_job`, `list_tags`; their input schemas come from the pydantic argument models, which also validate the arguments. Speaks the stateless 2026-07-28 revision (`server/discover`, version and client capabilities in `params._meta`, checked against the `MCP-Protocol-Version`/`Mcp-Method`/`Mcp-Name` headers, no `initialize`/`ping`, errors with HTTP 400/404) when that header says so, and the `initialize` handshake (2024-11-05 through 2025-11-25) otherwise. No auth (the data is public), so nginx (`infra/templates/nginx.conf.j2`, `location = /mcp`) rate-limits it per IP (10 r/s, burst 50; generous because claude.ai calls come from shared Anthropic IPs) and caps bodies at 64 KB, like the app does
 
-Query logic separated into `job_board/query.py` for reusability.
+Query logic separated into `job_board/query.py` for reusability (sort options in `ORDER_BY`, `keyword` and `portals` filters, `get_job`, `list_tags` are shared by the views and the MCP tools).
 
 ### Configuration
 
