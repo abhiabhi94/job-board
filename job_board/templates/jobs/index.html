@@ -46,7 +46,7 @@
                 <svg class="filters-arrow w-4 h-4 text-gray-400 transition-transform" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
             </button>
 
-            <div id="filters-panel" class="hidden lg:block mt-2 lg:mt-0 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5">
+            <div id="filters-panel" class="hidden lg:block mt-2 lg:mt-0 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5">
                 <form id="filter-form" class="space-y-6" method="get" action="{{ url_for('get_jobs') }}" role="search" aria-label="Job search filters">
                     <div>
                         <label for="min_salary" class="{{ label_class }}">Minimum salary</label>
