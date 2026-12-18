@@ -96,6 +96,24 @@ def test_logged_out(respx_mock):
         WorkAtAStartup().make_request()
 
 
+def test_logged_out_redirect(respx_mock):
+    respx_mock.get(COMPANIES_URL).mock(
+        return_value=httpx.Response(
+            status_code=302, headers={"Location": "https://www.workatastartup.com/"}
+        )
+    )
+
+    with pytest.raises(WorkAtAStartupError, match="Not logged in"):
+        WorkAtAStartup().make_request()
+
+
+def test_companies_page_fails(respx_mock):
+    respx_mock.get(COMPANIES_URL).mock(return_value=httpx.Response(status_code=403))
+
+    with pytest.raises(httpx.HTTPStatusError):
+        WorkAtAStartup().make_request()
+
+
 def test_no_search_key(respx_mock):
     respx_mock.get(COMPANIES_URL).mock(
         return_value=httpx.Response(status_code=200, text="<html></html>")
