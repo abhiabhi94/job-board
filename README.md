@@ -163,7 +163,7 @@ for the salary, skills, locations and company name.
 #### [Work At A Startup](https://workatastartup.com)
 - Jobs are searched on their Algolia index, with every page fetched.
   The search key is only given to logged in users and expires in a day, so the
-  session cookie(`WORK_AT_A_STARTUP_COOKIE`, the `_bf_session_key` cookie
+  session cookie(`WORK_AT_A_STARTUP_COOKIE`, the `_sso.key` cookie
   after logging in) is used to get a fresh key from `/companies` on every run.
 - `WORK_AT_A_STARTUP_FILTERS`(default:
   `(role:eng) AND (remote:yes OR remote:only)`) narrows the jobs, with

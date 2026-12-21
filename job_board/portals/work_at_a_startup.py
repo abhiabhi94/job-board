@@ -22,6 +22,12 @@ COMPANIES_URL = "https://www.workatastartup.com/companies"
 ALGOLIA_URL = "https://{app}-dsn.algolia.net/1/indexes/*/queries"
 ALGOLIA_INDEX = "WaaSPublicCompanyJob_created_at_desc_production"
 ALGOLIA_OPTS_REGEX = re.compile(r"window\.AlgoliaOpts\s*=\s*(?P<opts>\{.*?\});")
+# the YC single sign-on cookie keeps the login, `_bf_session_key` alone doesn't.
+SESSION_COOKIE = "_sso.key"
+NOT_LOGGED_IN_MESSAGE = (
+    f"Not logged in, WORK_AT_A_STARTUP_COOKIE (the {SESSION_COOKIE} cookie) "
+    "has expired or is invalid."
+)
 # a logged out key can't see any jobs.
 LOGGED_OUT_TAG_FILTERS = "(none)"
 HITS_PER_PAGE = 100
@@ -150,19 +156,23 @@ class WorkAtAStartup(BasePortal):
         Returns the app and the search key of the logged in session.
         The key expires in a day, so it is fetched on every run.
         """
-        with http_client(
-            headers=BROWSER_HEADERS,
-            cookies={"_bf_session_key": config.WORK_AT_A_STARTUP_COOKIE},
-        ) as client:
-            content = client.get(self.url).text
+        try:
+            with http_client(
+                headers=BROWSER_HEADERS,
+                cookies={SESSION_COOKIE: config.WORK_AT_A_STARTUP_COOKIE},
+            ) as client:
+                content = client.get(self.url).text
+        except httpx.HTTPStatusError as exception:
+            # a logged out session is redirected to the home page.
+            if not exception.response.is_redirect:
+                raise
+            raise WorkAtAStartupError(NOT_LOGGED_IN_MESSAGE) from exception
 
         if not (match := ALGOLIA_OPTS_REGEX.search(content)):
             raise WorkAtAStartupError("No Algolia search key found on the page.")
         opts = json.loads(match.group("opts"))
         if opts.get("tag_filters") in {None, LOGGED_OUT_TAG_FILTERS}:
-            raise WorkAtAStartupError(
-                "Not logged in, WORK_AT_A_STARTUP_COOKIE has probably expired."
-            )
+            raise WorkAtAStartupError(NOT_LOGGED_IN_MESSAGE)
         return opts
 
     @retry_on_http_errors()

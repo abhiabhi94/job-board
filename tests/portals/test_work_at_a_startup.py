@@ -8,6 +8,7 @@ import httpx
 import pytest
 from freezegun import freeze_time
 
+from job_board import config
 from job_board.portals import WorkAtAStartup
 from job_board.portals.parser import Job
 from job_board.portals.work_at_a_startup import ALGOLIA_URL
@@ -40,10 +41,11 @@ def parser(search_pages):
 
 
 def test_fetch_jobs(
-    companies_page, search_pages, load_response, respx_mock, db_session
+    companies_page, search_pages, load_response, respx_mock, db_session, monkeypatch
 ):
+    monkeypatch.setattr(config, "WORK_AT_A_STARTUP_COOKIE", "sso-key")
     portal = WorkAtAStartup()
-    respx_mock.get(COMPANIES_URL).mock(
+    companies_mocker = respx_mock.get(COMPANIES_URL).mock(
         return_value=httpx.Response(status_code=200, text=companies_page)
     )
     search_mocker = respx_mock.post(SEARCH_URL).mock(
@@ -60,6 +62,7 @@ def test_fetch_jobs(
     with freeze_time(datetime(2026, 12, 17, tzinfo=timezone.utc)):
         jobs = portal.fetch_jobs()
 
+    assert companies_mocker.calls.last.request.headers["Cookie"] == "_sso.key=sso-key"
     requests = [json.loads(call.request.content) for call in search_mocker.calls]
     assert [request["apiKey"] for request in requests] == ["logged-in-search-key"] * 2
     assert ["page=0" in request["requests"][0]["params"] for request in requests] == [
@@ -93,6 +96,24 @@ def test_logged_out(respx_mock):
     )
 
     with pytest.raises(WorkAtAStartupError, match="Not logged in"):
+        WorkAtAStartup().make_request()
+
+
+def test_logged_out_redirect(respx_mock):
+    respx_mock.get(COMPANIES_URL).mock(
+        return_value=httpx.Response(
+            status_code=302, headers={"Location": "https://www.workatastartup.com/"}
+        )
+    )
+
+    with pytest.raises(WorkAtAStartupError, match="Not logged in"):
+        WorkAtAStartup().make_request()
+
+
+def test_companies_page_fails(respx_mock):
+    respx_mock.get(COMPANIES_URL).mock(return_value=httpx.Response(status_code=403))
+
+    with pytest.raises(httpx.HTTPStatusError):
         WorkAtAStartup().make_request()
 
 
