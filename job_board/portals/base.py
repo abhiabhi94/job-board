@@ -60,8 +60,14 @@ class BasePortal:
                     failures == len(relevant_items)
                 ):
                     raise
-                logger.warning(f"[{self.portal_name}]: Skipping a job: {exc!r}")
-                log_to_sentry(exc, "fetch_jobs", tags={"portal": self.portal_name})
+                link = parser.get_link()
+                logger.warning(f"[{self.portal_name}]: Skipping {link}: {exc!r}")
+                log_to_sentry(
+                    exc,
+                    "fetch_jobs",
+                    # Sentry drops tag values longer than 200 characters.
+                    tags={"portal": self.portal_name, "job_link": link[:200]},
+                )
                 continue
 
             consecutive_failures = 0

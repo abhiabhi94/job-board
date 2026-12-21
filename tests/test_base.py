@@ -23,6 +23,9 @@ def _portal(monkeypatch, outcomes):
         def __init__(self, *, item, api_data_format):
             self.item = item
 
+        def get_link(self):
+            return f"https://example.com/{self.item}"
+
         def get_job(self):
             if isinstance(self.item, Exception):
                 raise self.item
@@ -45,7 +48,11 @@ def test_fetch_jobs_skips_jobs_whose_page_fails(monkeypatch):
     with mock.patch.object(base, "log_to_sentry") as mocked_log:
         assert portal.fetch_jobs() == ["job-1", "job-2"]
 
-    mocked_log.assert_called_once_with(error, "fetch_jobs", tags={"portal": "fake"})
+    mocked_log.assert_called_once_with(
+        error,
+        "fetch_jobs",
+        tags={"portal": "fake", "job_link": f"https://example.com/{error}"},
+    )
 
 
 def test_fetch_jobs_fails_when_pages_keep_failing(monkeypatch):
@@ -57,6 +64,14 @@ def test_fetch_jobs_fails_when_pages_keep_failing(monkeypatch):
         pytest.raises(httpx.ConnectTimeout),
     ):
         portal.fetch_jobs()
+
+
+def test_fetch_jobs_success_resets_consecutive_failures(monkeypatch):
+    errors = [httpx.ConnectTimeout("timed out")] * (MAX_CONSECUTIVE_JOB_FAILURES - 1)
+    portal = _portal(monkeypatch, [*errors, "job-1", *errors, "job-2"])
+
+    with mock.patch.object(base, "log_to_sentry"):
+        assert portal.fetch_jobs() == ["job-1", "job-2"]
 
 
 def test_fetch_jobs_fails_when_every_page_fails(monkeypatch):
