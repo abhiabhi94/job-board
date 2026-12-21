@@ -154,7 +154,7 @@ Portals auto-register via `__init_subclass__` into the `PORTALS` dictionary usin
 
 Python dependencies are declared in `pyproject.toml` and locked, with hashes, in `uv.lock`. Run `uv lock` after changing `pyproject.toml`; CI runs `uv sync --locked` and fails if the lock is stale. Production installs only the hashed pins (`uv export` → `pip install --require-hashes`) plus the app wheel built in the deploy workflow.
 
-Dependabot (`.github/dependabot.yml`) opens weekly updates for uv, npm and GitHub Actions. `dependabot-automerge.yml` enables auto-merge on non-major Dependabot PRs, so they merge once the required checks pass.
+Dependabot (`.github/dependabot.yml`) opens one weekly PR per ecosystem (uv, npm, GitHub Actions) with all its updates grouped. `dependabot-automerge.yml` enables auto-merge unless the PR has a major bump, so it merges once the required checks pass. The Claude review on Dependabot PRs needs `CLAUDE_CODE_OAUTH_TOKEN` in the Dependabot secrets too; without it the review is skipped.
 
 ### Database Models
 

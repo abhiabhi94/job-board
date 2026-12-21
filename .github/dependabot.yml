@@ -1,20 +1,23 @@
 version: 2
+# One pull request per ecosystem each week, with every update in it, majors
+# included. dependabot-automerge.yml leaves a PR with a major bump for a manual
+# review.
 updates:
   - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
     groups:
-      python-minor-and-patch:
-        update-types: [minor, patch]
+      python:
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     groups:
-      javascript-minor-and-patch:
-        update-types: [minor, patch]
+      javascript:
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: /
