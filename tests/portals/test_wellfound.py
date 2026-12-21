@@ -151,7 +151,8 @@ def test_get_company_name_when_job_unavailable(respx_mock):
     assert parser.get_description() is None
 
 
-def test_fetch_jobs_skips_removed_jobs(wellfound, respx_mock, monkeypatch):
+@pytest.mark.parametrize("status_code", [404, 410])
+def test_fetch_jobs_skips_removed_jobs(wellfound, respx_mock, monkeypatch, status_code):
     item = {
         "id": "12345",
         "slug": "gone",
@@ -164,7 +165,7 @@ def test_fetch_jobs_skips_removed_jobs(wellfound, respx_mock, monkeypatch):
     monkeypatch.setattr(wellfound, "get_items", lambda data: [item])
     monkeypatch.setattr(wellfound, "filter_items", lambda items: items)
     respx_mock.get("https://wellfound.com/jobs/12345-gone").mock(
-        return_value=httpx.Response(status_code=410)
+        return_value=httpx.Response(status_code=status_code)
     )
 
     assert wellfound.fetch_jobs() == []

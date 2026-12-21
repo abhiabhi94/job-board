@@ -7,12 +7,18 @@ import sqlalchemy as sa
 
 from job_board.connection import get_session
 from job_board.logger import logger
+from job_board.utils import HTTP_ERRORS
+from job_board.utils import log_to_sentry
 
 if TYPE_CHECKING:
     from job_board.portals.parser import JobParser
     from job_board.portals.parser import Job as JobListing
 
 PORTALS = {}
+
+# Detail pages failing back to back means the portal is down or blocking us,
+# not that a few jobs are broken.
+MAX_CONSECUTIVE_JOB_FAILURES = 5
 
 
 class BasePortal:
@@ -37,12 +43,28 @@ class BasePortal:
         items = self.get_items(response)
         jobs = []
         relevant_items = self.filter_items(items)
+        failures = consecutive_failures = 0
         for item in relevant_items:
             parser = self.parser_class(
                 item=item,
                 api_data_format=self.api_data_format,
             )
-            job = parser.get_job()
+            try:
+                job = parser.get_job()
+            except HTTP_ERRORS as exc:
+                # One job's page timing out shouldn't throw away the whole run.
+                # It isn't stored, so the next run tries it again.
+                failures += 1
+                consecutive_failures += 1
+                if consecutive_failures >= MAX_CONSECUTIVE_JOB_FAILURES or (
+                    failures == len(relevant_items)
+                ):
+                    raise
+                logger.warning(f"[{self.portal_name}]: Skipping a job: {exc!r}")
+                log_to_sentry(exc, "fetch_jobs", tags={"portal": self.portal_name})
+                continue
+
+            consecutive_failures = 0
             if job is not None:  # parsers return None for jobs that are gone
                 jobs.append(job)
         return jobs

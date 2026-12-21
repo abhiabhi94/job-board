@@ -231,6 +231,12 @@ def _before_sleep_logging(retry_state: RetryCallState) -> None:
     )
 
 
+# curl_cffi errors are all network failures here: `browser_client` raises
+# httpx.HTTPStatusError for bad statuses.
+TRANSPORT_ERRORS = (httpx.RequestError, curl_requests.exceptions.RequestException)
+HTTP_ERRORS = (httpx.HTTPError, curl_requests.exceptions.RequestException)
+
+
 def _is_retryable(
     exception: Exception, additional_status_codes: list[int] | None = None
 ) -> bool:
@@ -245,7 +251,7 @@ def _is_retryable(
     Returns:
         True if the exception is retryable, False otherwise
     """
-    if isinstance(exception, httpx.RequestError):
+    if isinstance(exception, TRANSPORT_ERRORS):
         return True
 
     if isinstance(exception, httpx.HTTPStatusError):
