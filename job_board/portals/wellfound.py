@@ -47,14 +47,14 @@ class Parser(JobParser):
             with browser_client(proxy=config.WELLFOUND_PROXY) as client:
                 return client.get(link).text
         except httpx.HTTPStatusError as exception:
-            if exception.response.status_code != 410:
+            if exception.response.status_code not in (404, 410):
                 raise
             # the job is no longer available
             logger.info(f"[Wellfound]: Job {link} is no longer available.")
             return None
 
     def get_job(self) -> Job | None:
-        # 410: the listing still shows a job whose page has been taken down.
+        # 404/410: the listing still shows a job whose page has been taken down.
         if self.extra_info is None:
             return None
         return super().get_job()

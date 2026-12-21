@@ -8,6 +8,7 @@ from unittest import mock
 
 import httpx
 import pytest
+from curl_cffi.requests import exceptions as curl_exceptions
 from freezegun import freeze_time
 from pydantic import BaseModel
 
@@ -41,6 +42,22 @@ def test_retrying_with_errors(respx_mock):
             foo()
 
     mocked_sleep.assert_called_once()
+
+
+def test_retrying_browser_client_timeouts():
+    attempts = []
+
+    @retry_on_http_errors()
+    def foo():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise curl_exceptions.Timeout("timed out")
+        return "ok"
+
+    with mock.patch("tenacity.nap.time.sleep"):
+        assert foo() == "ok"
+
+    assert len(attempts) == 2
 
 
 @pytest.mark.parametrize(
