@@ -1,6 +1,6 @@
 import re
 from datetime import datetime
-from datetime import timezone
+from datetime import UTC
 
 import httpx
 import pycountry
@@ -59,9 +59,7 @@ class Parser(JobParser):
     def get_posted_on(self) -> datetime:
         (time_tag,) = self.item.cssselect("time[datetime]")
         # only the date is listed, so the time ends up being midnight.
-        return datetime.fromisoformat(time_tag.get("datetime")).replace(
-            tzinfo=timezone.utc
-        )
+        return datetime.fromisoformat(time_tag.get("datetime")).replace(tzinfo=UTC)
 
     def get_extra_info(self) -> html.HtmlElement | None:
         content = self._get_extra_info()

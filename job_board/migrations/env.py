@@ -7,6 +7,7 @@ from sqlalchemy import pool
 from job_board import config as app_config
 from job_board.models import BaseModel
 from job_board.portals import models as portal_models  # noqa: F401
+
 # Import our models and config
 
 # this is the Alembic Config object, which provides

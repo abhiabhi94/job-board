@@ -1,7 +1,7 @@
 import json
 import re
 from datetime import datetime
-from datetime import timezone
+from datetime import UTC
 from decimal import Decimal
 
 import httpx
@@ -59,7 +59,7 @@ def test_fetch_jobs(
         )
     )
 
-    with freeze_time(datetime(2026, 12, 17, tzinfo=timezone.utc)):
+    with freeze_time(datetime(2026, 12, 17, tzinfo=UTC)):
         jobs = portal.fetch_jobs()
 
     assert companies_mocker.calls.last.request.headers["Cookie"] == "_sso.key=sso-key"
@@ -76,14 +76,14 @@ def test_fetch_jobs(
     assert job.link == "https://www.workatastartup.com/jobs/131124"
     assert job.title == "Senior Software Engineer, Billing & Accounts"
     assert job.company_name == "AssemblyAI"
-    assert job.posted_on == datetime(2026, 12, 16, 15, 16, 52, 273000, timezone.utc)
+    assert job.posted_on == datetime(2026, 12, 16, 15, 16, 52, 273000, UTC)
     assert job.is_remote is True
     assert job.description
     assert job.tags == ["python", "postgresql"]
     assert job.locations == ["US"]
     # the salary is from the job page.
-    assert job.min_salary == Decimal("140000")
-    assert job.max_salary == Decimal("220000")
+    assert job.min_salary == Decimal(140000)
+    assert job.max_salary == Decimal(220000)
 
 
 def test_logged_out(respx_mock):

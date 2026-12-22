@@ -1,6 +1,6 @@
 import time
 from datetime import datetime
-from datetime import timezone
+from datetime import UTC
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -91,7 +91,7 @@ def test_fetch_jobs(load_response, job_page, respx_mock, db_session):
     assert job.title == "Senior Software Engineer - Python/MongoDB"
     assert job.company_name == "Canonical"
     assert job.description == "We're enabling high-performing MongoDB deployments."
-    assert job.posted_on == datetime(year=2026, month=12, day=2, tzinfo=timezone.utc)
+    assert job.posted_on == datetime(year=2026, month=12, day=2, tzinfo=UTC)
     assert job.min_salary is None
     assert job.max_salary is None
     assert job.is_remote is True
@@ -186,7 +186,7 @@ def test_get_description_when_missing(parser):
 @pytest.mark.parametrize(
     ("compensation, min_salary, max_salary"),
     [
-        ("$120,000.00/yr - $150,000.00/yr", Decimal("120000"), Decimal("150000")),
+        ("$120,000.00/yr - $150,000.00/yr", Decimal(120000), Decimal(150000)),
         ("$50.00/hr - $60.00/hr", None, None),
         ("Competitive/yr", None, None),
         (None, None, None),

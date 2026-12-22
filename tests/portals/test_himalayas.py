@@ -2,7 +2,7 @@ import json
 import re
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
+from datetime import UTC
 from unittest.mock import patch
 
 import httpx
@@ -76,7 +76,7 @@ def test_fetch_jobs(respx_mock, exchange_rate_mock, himalayas_pages, db_session)
     assert job.max_salary is None
     assert job.min_salary is None
     assert job.posted_on == datetime(
-        year=2025, month=6, day=10, hour=8, minute=30, second=27, tzinfo=timezone.utc
+        year=2025, month=6, day=10, hour=8, minute=30, second=27, tzinfo=UTC
     )
     assert job.tags == ["data", "analyst", "data science"]
     assert job.locations == ["IN"]
@@ -108,7 +108,7 @@ def test_fetch_jobs_stops_at_cutoff(
     respx_mock, exchange_rate_mock, himalayas_pages, db_session
 ):
     page_1, page_2 = himalayas_pages
-    portal = Himalayas(last_run_at=datetime.now(tz=timezone.utc) + timedelta(days=1))
+    portal = Himalayas(last_run_at=datetime.now(tz=UTC) + timedelta(days=1))
     route = respx_mock.get(portal.url).mock(
         side_effect=[
             httpx.Response(status_code=200, json=page_1),

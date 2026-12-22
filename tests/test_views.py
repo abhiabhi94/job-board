@@ -71,7 +71,7 @@ def test_get_jobs(db_session, client, captured_templates):
     assert context["available_tags"] == AVAILABLE_TAGS
     assert context["per_page"] == VIEWS_PER_PAGE
     assert context["current_filters"] == {
-        "min_salary": Decimal("20000"),
+        "min_salary": Decimal(20000),
         "include_without_salary": False,
         "tags": [],
         "is_remote": True,
@@ -250,7 +250,7 @@ def test_get_jobs_posted_on_and_empty_salary(db_session, client, captured_templa
     context = captured_templates[-1].context
     assert [job.link for job in context["jobs"]] == ["https://example.com/new-job"]
     assert context["current_filters"]["posted_within_days"] == 1
-    assert context["current_filters"]["min_salary"] == Decimal("20000")
+    assert context["current_filters"]["min_salary"] == Decimal(20000)
     assert "Last 24 hours" in response.text
 
     for min_salary in ("abc", "NaN", "Infinity", "-5"):
