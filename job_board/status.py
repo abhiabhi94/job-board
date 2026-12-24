@@ -46,11 +46,14 @@ def get_status() -> dict:
             ).where(Job.is_active.is_(True))
         ).one()
 
+        # Group by the label: psycopg sends the expression's values as separate
+        # parameters, so Postgres can't match a repeated expression to the SELECT.
+        portal_name = Job.portal_name.label("portal_name")
         jobs_by_portal = dict(
             session.execute(
-                sa.select(Job.portal_name, sa.func.count(Job.id))
+                sa.select(portal_name, sa.func.count(Job.id))
                 .where(Job.is_active.is_(True))
-                .group_by(Job.portal_name)
+                .group_by(portal_name)
             ).all()
         )
 
