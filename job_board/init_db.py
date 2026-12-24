@@ -5,6 +5,7 @@ from job_board.connection import get_engine
 from job_board.connection import get_session
 from job_board.logger import logger
 from job_board.models import BaseModel
+from job_board.portals import models as portal_models  # noqa: F401
 
 
 def init_db():
