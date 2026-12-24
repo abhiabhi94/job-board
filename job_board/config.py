@@ -61,7 +61,15 @@ def get_secret(key: str) -> str | None:
     return os.getenv(key)
 
 
-DATABASE_URL = get_secret("DATABASE_URL")
+def without_psycopg2_driver(url: str | None) -> str | None:
+    # psycopg2 is no longer installed; let URLs that still name it use
+    # SQLAlchemy's default driver, psycopg (v3).
+    if url is None:
+        return None
+    return url.replace("postgresql+psycopg2://", "postgresql://", 1)
+
+
+DATABASE_URL = without_psycopg2_driver(get_secret("DATABASE_URL"))
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 # default path is just provided so that the code works in local development
 # in production, it should be provided as an environment variable

@@ -117,3 +117,15 @@ def test_get_secret_falls_back_to_env(monkeypatch):
     monkeypatch.setattr(config, "_secrets", None)
 
     assert config.get_secret("OPENAI_API_KEY") == "from-env"
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("postgresql+psycopg2://u:p@host/db", "postgresql://u:p@host/db"),
+        ("postgresql://u:p@host/db", "postgresql://u:p@host/db"),
+        (None, None),
+    ],
+)
+def test_without_psycopg2_driver(url, expected):
+    assert config.without_psycopg2_driver(url) == expected

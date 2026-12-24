@@ -202,7 +202,7 @@ All config in `job_board/config.py`, loaded from `.env` (or `.test.env` when `EN
 Secrets are read with `get_secret()`: in production, systemd passes a read-only DigitalOcean token as an encrypted credential (`$CREDENTIALS_DIRECTORY/do_secrets_token`), and secrets come from DigitalOcean Secrets Manager (`job_board/secret_manager.py`), fetched once per process at import. Without that credential (local, tests) they come from the environment.
 
 **Critical environment variables**:
-- `DATABASE_URL`: PostgreSQL connection string
+- `DATABASE_URL`: PostgreSQL connection string. The driver is psycopg (v3), SQLAlchemy's default for `postgresql://`; URLs naming the old `postgresql+psycopg2://` driver are rewritten to it
 - `LLM_PROVIDER` (`openai` | `anthropic`) with `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`: tag extraction (`ANTHROPIC_MODEL` defaults to `claude-haiku-5-5`)
 - `WORK_AT_A_STARTUP_COOKIE`: Session cookie for Work At A Startup
 - `ENV`: Set to `dev` for development, `test` for testing (auto-drops into pdb on exceptions)
