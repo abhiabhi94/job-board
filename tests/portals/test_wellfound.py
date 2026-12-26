@@ -2,7 +2,7 @@ import asyncio
 import re
 import time
 from datetime import datetime
-from datetime import timezone
+from datetime import UTC
 from unittest.mock import patch
 
 import httpx
@@ -86,7 +86,7 @@ def test_fetch_jobs(
     assert job.min_salary is None
     assert job.max_salary is None
     assert job.posted_on == datetime(
-        year=2023, month=7, day=26, hour=9, minute=46, second=39, tzinfo=timezone.utc
+        year=2023, month=7, day=26, hour=9, minute=46, second=39, tzinfo=UTC
     )
     assert job.tags == []
     assert job.locations == ["US"]
@@ -161,7 +161,7 @@ def test_fetch_jobs_skips_removed_jobs(wellfound, respx_mock, monkeypatch, statu
         "remote": True,
         "compensation": None,
     }
-    monkeypatch.setattr(wellfound, "make_request", lambda: [])
+    monkeypatch.setattr(wellfound, "make_request", list)
     monkeypatch.setattr(wellfound, "get_items", lambda data: [item])
     monkeypatch.setattr(wellfound, "filter_items", lambda items: items)
     respx_mock.get("https://wellfound.com/jobs/12345-gone").mock(

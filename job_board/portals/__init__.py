@@ -8,12 +8,12 @@ from job_board.portals.weworkremotely import WeWorkRemotely
 from job_board.portals.work_at_a_startup import WorkAtAStartup
 
 __all__ = [
-    "WeWorkRemotely",
-    "Remotive",
-    "PythonDotOrg",
-    "Wellfound",
-    "WorkAtAStartup",
+    "PORTALS",
     "Himalayas",
     "LinkedIn",
-    "PORTALS",
+    "PythonDotOrg",
+    "Remotive",
+    "WeWorkRemotely",
+    "Wellfound",
+    "WorkAtAStartup",
 ]
